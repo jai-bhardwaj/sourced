@@ -8,7 +8,7 @@
 [`CLAUDE.md`](../CLAUDE.md) in the repo root. It puts the product rules first (verified citations, per-user scoping, current version only, delete means gone, documents are untrusted) so the assistant can't trade them away to make something work, then the code conventions and the workflow (tests first for bugs, check real sample files after touching extraction).
 
 ## Main prompts
-1. The ViralLens brief, given in full, with this instruction (paraphrased): build a complete, working first version to the brief: Next.js + Tailwind front end, Express back end, TypeScript, answers that show their sources; make it run end to end with tests; if it needs an LLM key, use an env var and make it still run without one; write the README and notes the brief asks for.
+1. The project brief, given in full, with this instruction (paraphrased): build a complete, working first version to the brief: Next.js + Tailwind front end, Express back end, TypeScript, answers that show their sources; make it run end to end with tests; if it needs an LLM key, use an env var and make it still run without one; write the README and notes the brief asks for.
 2. The checklist the build followed: map each of the six user quotes to a concrete mechanism and a test that proves it; after the API worked, upload the sample files through the running app and read what retrieval returns for real questions; fix what that shows, with a failing test first.
 
 ## Review skills

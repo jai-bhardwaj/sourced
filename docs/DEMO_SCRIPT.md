@@ -1,6 +1,6 @@
 # Demo video plan (about 4 minutes)
 
-Record on the live site, https://virallens-takehome.vercel.app, with a new account, so the video starts from an empty library. Running locally works the same way: put an `ANTHROPIC_API_KEY` in `.env`, run `npm install && npm start` and open http://localhost:3000.
+Record on the live site, https://sourced-rag.vercel.app, with a new account, so the video starts from an empty library. Running locally works the same way: put an `ANTHROPIC_API_KEY` in `.env`, run `npm install && npm start` and open http://localhost:3000.
 
 ## Part 1: demo (about 3 minutes)
 
@@ -24,6 +24,6 @@ Record on the live site, https://virallens-takehome.vercel.app, with a new accou
 **The server verifies every quote before an answer is shown.**
 
 - The model has to return, for every claim, a quote copied from the passage it used. The server checks that quote character for character (ignoring whitespace and case) against the passage. Citations that don't match are dropped. An answer with no verified quote is never shown, and the user gets the closest passages instead.
-- Why: users said a wrong answer is worse than no answer. Prompting a model to "only use the sources" lowers the error rate but can't guarantee it; a mechanical check can. It also limits prompt injection: anything that reaches the user as a quote really is in their own document.
+- Why: a wrong answer is worse than no answer. Prompting a model to "only use the sources" lowers the error rate but can't guarantee it; a mechanical check can. It also limits prompt injection: anything that reaches the user as a quote really is in their own document.
 - The cost I accept: sometimes a correct answer is withheld because the model paraphrased. I'd rather lose those than show a confident wrong number from a contract.
 - Show it: `verifyAnswer` in `apps/api/src/rag.ts` and the test "refuses to show an answer whose quote isn't in the source" in `apps/api/test/api.test.ts`.
