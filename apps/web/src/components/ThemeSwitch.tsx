@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { THEME_PREFS, setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 
 const LABEL: Record<ThemePref, string> = { light: "Light", dark: "Dark", system: "System" };
@@ -30,32 +31,11 @@ function Glyph({ pref }: { pref: ThemePref }) {
  */
 export function ThemeSwitch() {
   const pref = useThemePref();
-  const onKey = (e: React.KeyboardEvent) => {
-    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = THEME_PREFS[(THEME_PREFS.indexOf(pref) + step + THEME_PREFS.length) % THEME_PREFS.length];
-    setThemePref(next);
-    (e.currentTarget.querySelector(`[data-pref="${next}"]`) as HTMLElement | null)?.focus();
-  };
   return (
-    <div className="seg" role="radiogroup" aria-label="Appearance" onKeyDown={onKey}>
-      <span className="segthumb" aria-hidden style={{ transform: `translateX(${THEME_PREFS.indexOf(pref) * 100}%)` }} />
+    <SegmentedControl className="axseg" layout="fill" label="Appearance" value={pref} onChange={(v) => setThemePref(v as ThemePref)}>
       {THEME_PREFS.map((t) => (
-        <button
-          key={t}
-          type="button"
-          role="radio"
-          data-pref={t}
-          aria-checked={pref === t}
-          tabIndex={pref === t ? 0 : -1}
-          className="btn segbtn"
-          onClick={() => setThemePref(t)}
-        >
-          <Glyph pref={t} />
-          <span>{LABEL[t]}</span>
-        </button>
+        <SegmentedControlItem key={t} value={t} label={LABEL[t]} icon={<Glyph pref={t} />} />
       ))}
-    </div>
+    </SegmentedControl>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Btn } from "./ax";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sx } from "@/lib/sx";
 
@@ -28,13 +29,13 @@ export function ToastView({ toast, open, onDismiss }: { toast: ToastState | null
     <div className={`toast${open ? " on" : ""}`} aria-hidden={!open} role={toast?.tone === "error" ? "alert" : "status"}>
       <div
         style={sx(
-          "background: var(--c-1d1c1a); color: var(--c-faf9f6); border-radius: 14px; padding: 10px 10px 10px 16px; font-size: 13px; box-shadow: var(--elev-2); max-width: 92vw; display: flex; align-items: center; gap: 12px; flex-wrap: wrap",
+          "background: var(--c-1d1c1a); color: var(--c-faf9f6); border-radius: 12px; padding: 10px 10px 10px 16px; font-size: 13px; box-shadow: var(--elev-2); max-width: 92vw; display: flex; align-items: center; gap: 12px; flex-wrap: wrap",
         )}
       >
-        {toast?.tone === "error" && <span aria-hidden style={sx("width: 7px; height: 7px; flex: none; border-radius: 9px; background: var(--c-f0a08f)")} />}
+        {toast?.tone === "error" && <span aria-hidden style={sx("width: 7px; height: 7px; flex: none; border-radius: 8px; background: var(--c-f0a08f)")} />}
         <span style={sx("min-width: 0; flex: 1 1 auto")}>{toast?.text}</span>
         {toast?.actions.map((a) => (
-          <button
+          <Btn
             key={a.label}
             type="button"
             className="btn tap"
@@ -44,11 +45,11 @@ export function ToastView({ toast, open, onDismiss }: { toast: ToastState | null
               onDismiss();
             }}
             style={sx(
-              `height: 30px; border: 0; border-radius: 9px; padding: 0 12px; font-size: 12.5px; font-weight: 500; ${a.primary ? "background: var(--c-faf9f6); color: var(--c-1d1c1a)" : "background: transparent; color: var(--c-d9d5cd)"}`,
+              `height: 30px; border: 0; border-radius: 8px; padding: 0 12px; font-size: 13px; font-weight: 500; ${a.primary ? "background: var(--c-faf9f6); color: var(--c-1d1c1a)" : "background: transparent; color: var(--c-d9d5cd)"}`,
             )}
           >
             {a.label}
-          </button>
+          </Btn>
         ))}
       </div>
     </div>

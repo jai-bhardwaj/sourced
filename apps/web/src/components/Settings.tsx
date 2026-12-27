@@ -1,5 +1,7 @@
 "use client";
 
+import { Btn } from "./ax";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { useState } from "react";
 import { formatBytes } from "@/lib/api";
 import { sx } from "@/lib/sx";
@@ -23,9 +25,7 @@ function Bar({ label, value, fraction }: { label: string; value: string; fractio
         <span>{label}</span>
         <span className="ubar-val">{value}</span>
       </div>
-      <div role="meter" aria-label={label} aria-valuetext={value} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(f * 100)} className="ubar-track">
-        <div className={`qbar${f >= 1 ? " full" : f >= 0.9 ? " warn" : ""}`} style={{ transform: `scaleX(${f > 0 ? Math.max(f, 0.02) : 0})` }} />
-      </div>
+      <ProgressBar className="ubar-track" label={label} isLabelHidden value={Math.max(f * 100, f > 0 ? 2 : 0)} formatValueLabel={() => value} variant={f >= 1 ? "error" : f >= 0.9 ? "warning" : "accent"} />
     </div>
   );
 }
@@ -90,19 +90,19 @@ export function SettingsView({
       labelledBy="set-title"
       onClose={onClose}
       panelStyle={sx(
-        "width: min(92vw, 480px); max-height: min(86dvh, 760px); display: flex; flex-direction: column; overflow: hidden; background: var(--c-faf9f6); border: 1px solid var(--c-e7e4de); border-radius: 18px; box-shadow: var(--elev-3)",
+        "width: min(92vw, 480px); max-height: min(86dvh, 760px); display: flex; flex-direction: column; overflow: hidden; background: var(--c-faf9f6); border: 1px solid var(--c-e7e4de); border-radius: 16px; box-shadow: var(--elev-3)",
       )}
     >
       <div className={`sethead${lined ? " lined" : ""}`}>
-        <button type="button" className="btn phback pflex" onClick={onClose} aria-label="Back">
+        <Btn type="button" className="btn phback pflex" onClick={onClose} aria-label="Back">
           <BackIcon />
-        </button>
+        </Btn>
         <h2 id="set-title" className="settitle">
           Settings
         </h2>
-        <button type="button" className="btn ib tap wide" onClick={onClose} aria-label="Close settings" title="Close (Esc)">
+        <Btn type="button" className="btn ib tap wide" onClick={onClose} aria-label="Close settings" title="Close (Esc)">
           <CloseIcon />
-        </button>
+        </Btn>
       </div>
       <div className="setbody" onScroll={(e) => setLined(e.currentTarget.scrollTop > 0)}>
         <section aria-labelledby="set-account">
@@ -138,13 +138,13 @@ export function SettingsView({
         </section>
         <section aria-labelledby="set-danger">
           <h3 id="set-danger" className="seth">
-            Danger zone
+            Delete account
           </h3>
           <div className="setcard">
             <p className="setdanger-p">Deletes your account, every document and folder, and all your chats. This can&apos;t be undone.</p>
-            <button type="button" className="btn dangerbtn" onClick={onDeleteAccount}>
+            <Btn type="button" className="btn dangerbtn" onClick={onDeleteAccount}>
               Delete account and all data
-            </button>
+            </Btn>
           </div>
         </section>
       </div>

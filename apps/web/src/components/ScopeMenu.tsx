@@ -1,9 +1,10 @@
 "use client";
 
+import { Btn } from "./ax";
 import { useEffect, useRef } from "react";
 import type { ScopeItem } from "@/lib/scope";
 import { useSheetDrag } from "@/lib/sheet";
-import { MONO, sx } from "@/lib/sx";
+import { sx } from "@/lib/sx";
 import type { Scope } from "@/lib/types";
 import { useLatest } from "./ui";
 
@@ -76,7 +77,7 @@ export function ScopeMenu({
   return (
     <>
       {/* The dim under the phone sheet (nothing on desktop, where a press outside closes the menu). */}
-      <button ref={dim} type="button" className={`menuscrim${open ? " on" : ""}`} aria-label="Close menu" tabIndex={-1} onClick={onClose} />
+      <Btn ref={dim} type="button" className={`menuscrim${open ? " on" : ""}`} aria-label="Close menu" tabIndex={-1} onClick={onClose} />
       <div
         ref={menu}
         className={`menu ${placement}${open ? " on" : ""}`}
@@ -89,7 +90,7 @@ export function ScopeMenu({
       >
         <div data-sheet-handle="">
           <span className="grab" aria-hidden />
-          <div style={sx("padding: 6px 8px; font-size: 11.5px; color: var(--c-6e6a64)")}>{heading}</div>
+          <div style={sx("padding: 6px 8px; font-size: 12px; color: var(--c-6e6a64)")}>{heading}</div>
         </div>
         {searchOn && (
           <div style={sx("padding: 2px 4px 6px")}>
@@ -100,17 +101,17 @@ export function ScopeMenu({
               value={query}
               onChange={(e) => onQuery(e.target.value)}
               placeholder="Find a file or folder"
-              style={sx("width: 100%; height: 32px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 9px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--c-1d1c1a); outline: none")}
+              style={sx("width: 100%; height: 32px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--c-1d1c1a); outline: none")}
             />
           </div>
         )}
         {items.map((o, i) =>
           o.kind === "heading" ? (
-            <div key={`h${i}`} style={sx("padding: 10px 8px 4px; font-size: 11.5px; color: var(--c-6e6a64)")}>
+            <div key={`h${i}`} style={sx("padding: 10px 8px 4px; font-size: 12px; color: var(--c-6e6a64)")}>
               {o.name}
             </div>
           ) : (
-            <button
+            <Btn
               key={`i${i}`}
               type="button"
               role="menuitem"
@@ -122,8 +123,8 @@ export function ScopeMenu({
             >
               <span style={o.dot} />
               <span style={sx("flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis")}>{o.name}</span>
-              <span style={{ font: `500 11px ${MONO}`, color: "var(--c-6e6a64)" }}>{o.mark}</span>
-            </button>
+              <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums", color: "var(--c-6e6a64)" }}>{o.mark}</span>
+            </Btn>
           ),
         )}
       </div>

@@ -1,0 +1,44 @@
+/* Where Astryx components meet the app's own classes. The theme (src/theme/sourced.css) is built from
+   src/theme/sourced.ts: npx @astryxdesign/cli@0.7.36 theme build src/theme/sourced.ts --out src/theme/sourced.css */
+:root[data-astryx-theme] { --font-family-body: var(--font-sans); --font-family-heading: var(--font-sans); --font-family-code: var(--font-mono); }
+@layer components {
+  .ax {
+    display: inline-block; height: auto; min-width: 0; padding: 0; gap: normal; border-radius: 0; overflow: visible;
+    font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; text-align: center; white-space: inherit;
+    color: inherit; background-image: none; opacity: 1; user-select: auto;
+  }
+}
+/* The app lays out a button's content itself, so Astryx's two content wrappers step aside. */
+.ax > span:first-of-type:not([role]), .ax > span:first-of-type:not([role]) > span:only-child { display: contents; }
+.axfield label { font-size: 13px; font-weight: 500; color: var(--c-4a4743); }
+.authin { display: flex; align-items: center; }
+.authin input { font: inherit; color: inherit; height: 100%; }
+.authin input:focus-visible { outline: none; }
+.ubar .ubar-track { margin-top: 8px; height: auto; background: none; border-radius: 0; overflow: visible; }
+.astryx-progress-bar-track { height: 4px; background: var(--c-efece6); border-radius: 4px; }
+.axseg { background: var(--seg-track); border: 1px solid var(--c-efece6); border-radius: 8px; padding: 3px; }
+.axseg [role="radio"] { height: 30px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--c-6e6a64); }
+.axseg [role="radio"][aria-checked="true"] { color: var(--c-1d1c1a); background: var(--seg-thumb); box-shadow: 0 1px 2px var(--a-29-28-26-0p08), 0 0 0 1px var(--c-efece6); }
+@media (max-width: 767px) { .axseg [role="radio"] { height: 44px; font-size: 15px; } }
+/* Confirm: the live app's dialog, on Astryx's AlertDialog. */
+.axconfirm { background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 16px; box-shadow: var(--elev-3); color: var(--c-1d1c1a); }
+.astryx-alert-dialog-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.astryx-alert-dialog-description { font-size: 14px; line-height: 1.6; color: var(--c-4a4743); white-space: pre-line; }
+.axconfirm .astryx-alert-dialog-description { display: block; margin-top: 8px; }
+.axconfirm .astryx-button { height: 36px; border-radius: 8px; padding: 0 14px; font-size: 13px; font-weight: 500; }
+.axconfirm .astryx-button[data-variant="ghost"] { border: 1px solid var(--c-e7e4de); background-color: var(--c-ffffff); color: var(--c-1d1c1a); font-weight: 400; }
+.axconfirm .astryx-button[data-variant="destructive"] { background-color: var(--c-b42318); color: var(--on); }
+.astryx-progress-bar-fill[data-variant="accent"] { background: var(--c-17695a); }
+.srctable { margin: 8px 0; white-space: normal; }
+.srctable table { font-size: 12px; }
+.srctable th, .srctable td { padding: 6px 8px; font-size: 12px; white-space: normal; }
+.srctable mark { background: none; color: inherit; }
+.md-table tbody tr.quoted td { background: var(--c-fbebc3); color: var(--c-1d1c1a); }
+#root > * { line-height: 1.5; }
+#root > * :where(.approot, main) { line-height: 1.5; }
+/* The app sets its own type on headings and text, so Astryx's defaults for bare elements step aside. */
+@layer components {
+  :where(#root, .sv) :where(h1, h2, h3, h4, p, label, ul, ol, li, a, mark, textarea, input):not([class*="astryx"], .astryx-text-input *, .axfield *, .axconfirm *) {
+    line-height: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; font-family: inherit; color: inherit;
+  }
+}

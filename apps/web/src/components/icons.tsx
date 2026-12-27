@@ -91,39 +91,39 @@ export function MenuIcon({ name }: { name: MenuIconName }) {
   switch (name) {
     case "copy":
       return (
-        <svg {...common} strokeLinejoin="round">
+        <svg aria-hidden {...common} strokeLinejoin="round">
           <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
           <path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
         </svg>
       );
     case "chat":
       return (
-        <svg {...common} strokeLinejoin="round">
+        <svg aria-hidden {...common} strokeLinejoin="round">
           <path d="M5 5h14v10H10l-5 4z" />
         </svg>
       );
     case "move":
       return (
-        <svg {...common} strokeLinejoin="round">
+        <svg aria-hidden {...common} strokeLinejoin="round">
           <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" />
         </svg>
       );
     case "up":
       return (
-        <svg {...common} strokeLinecap="round">
+        <svg aria-hidden {...common} strokeLinecap="round">
           <path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14" />
         </svg>
       );
     case "history":
       return (
-        <svg {...common} strokeLinecap="round">
+        <svg aria-hidden {...common} strokeLinecap="round">
           <circle cx="12" cy="12" r="8" />
           <path d="M12 8v4l3 2" />
         </svg>
       );
     case "info":
       return (
-        <svg {...common} strokeLinecap="round">
+        <svg aria-hidden {...common} strokeLinecap="round">
           <circle cx="12" cy="12" r="8" />
           <path d="M12 11v5" />
           <circle cx="12" cy="8" r="0.6" fill="currentColor" />
@@ -131,41 +131,41 @@ export function MenuIcon({ name }: { name: MenuIconName }) {
       );
     case "del":
       return (
-        <svg {...common} strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden {...common} strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
         </svg>
       );
     case "edit":
       return (
-        <svg {...common} strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden {...common} strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 20h4L19 9l-4-4L4 16z" />
           <path d="M13.5 6.5l4 4" />
         </svg>
       );
     case "folder":
       return (
-        <svg {...common} strokeLinejoin="round" strokeLinecap="round">
+        <svg aria-hidden {...common} strokeLinejoin="round" strokeLinecap="round">
           <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" />
           <path d="M12 16.5v-6m0 0-2.5 2.5m2.5-2.5 2.5 2.5" />
         </svg>
       );
     case "newfolder":
       return (
-        <svg {...common} strokeLinejoin="round" strokeLinecap="round">
+        <svg aria-hidden {...common} strokeLinejoin="round" strokeLinecap="round">
           <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" />
           <path d="M12 10.5v6M9 13.5h6" />
         </svg>
       );
     case "settings":
       return (
-        <svg {...common} strokeLinejoin="round" strokeLinecap="round">
+        <svg aria-hidden {...common} strokeLinejoin="round" strokeLinecap="round">
           <circle cx="12" cy="12" r="2.75" />
           <path d="M19.2 13.6a7.4 7.4 0 0 0 0-3.2l1.9-1.5-1.9-3.3-2.3.9a7.3 7.3 0 0 0-2.7-1.6L13.9 2.5h-3.8l-.3 2.4a7.3 7.3 0 0 0-2.7 1.6l-2.3-.9-1.9 3.3 1.9 1.5a7.4 7.4 0 0 0 0 3.2l-1.9 1.5 1.9 3.3 2.3-.9a7.3 7.3 0 0 0 2.7 1.6l.3 2.4h3.8l.3-2.4a7.3 7.3 0 0 0 2.7-1.6l2.3.9 1.9-3.3Z" />
         </svg>
       );
     case "out":
       return (
-        <svg {...common} strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden {...common} strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />
         </svg>
       );
@@ -294,16 +294,13 @@ const KIND_COLOR: Record<string, string> = {
  * type. The tag's letters use the page colour token, so they are white on a deep tag in light mode
  * and dark on a light tag in dark mode, readable in both.
  */
-export function FileTypeIcon({ kind, size = 36 }: { kind: string; size?: number }) {
-  const tag = Math.round(kind.length * 4.7 + 6);
+export function FileTypeIcon({ kind, size = 20 }: { kind: string; size?: number }) {
+  const color = KIND_COLOR[kind] ?? KIND_COLOR.TXT;
   return (
-    <svg aria-hidden width={(size * 28) / 34} height={size} viewBox="0 0 28 34" style={{ flex: "none" }}>
-      <path d="M5 1.5h12.5L25.5 9.5V30A2.5 2.5 0 0 1 23 32.5H5A2.5 2.5 0 0 1 2.5 30V4A2.5 2.5 0 0 1 5 1.5Z" style={{ fill: "var(--c-ffffff)", stroke: "var(--c-d9d5cd)" }} strokeWidth="1" />
-      <path d="M17.5 1.5V7.5a2 2 0 0 0 2 2h6" style={{ fill: "none", stroke: "var(--c-d9d5cd)" }} strokeWidth="1" />
-      <rect x="0" y="17" width={tag} height="10" rx="2.5" style={{ fill: KIND_COLOR[kind] ?? KIND_COLOR.TXT }} />
-      <text x={tag / 2} y="24.4" textAnchor="middle" style={{ fill: "var(--c-ffffff)", font: "700 7px var(--font-geist-mono), ui-monospace, monospace", letterSpacing: "0.02em" }}>
-        {kind}
-      </text>
+    <svg aria-hidden width={size} height={size} viewBox="0 0 20 20" fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", stroke: color }}>
+      <path d="M5.5 2.2h6l4 4v10a1.6 1.6 0 0 1-1.6 1.6H5.5a1.6 1.6 0 0 1-1.6-1.6V3.8a1.6 1.6 0 0 1 1.6-1.6Z" style={{ fill: "var(--c-ffffff)" }} />
+      <path d="M11.4 2.4v3a1 1 0 0 0 1 1h3" />
+      {kind === "XLS" || kind === "CSV" ? <path d="M6.8 10h5.8v4.6H6.8zM9.7 10v4.6M6.8 12.3h5.8" /> : <path d="M7 10h5.4M7 12.4h5.4M7 14.8h3" />}
     </svg>
   );
 }

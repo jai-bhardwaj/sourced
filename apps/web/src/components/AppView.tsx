@@ -1,5 +1,7 @@
 "use client";
 
+import { Btn } from "./ax";
+import { Hello, Starters } from "./Welcome";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FILE_TYPES_PHRASE } from "@/lib/api";
 import { reducedMotionNow } from "@/lib/motion";
@@ -9,7 +11,7 @@ import { sx } from "@/lib/sx";
 import type { Chat, DocumentInfo, Features, Folder, Message, Scope, Usage, User, ChatPage } from "@/lib/types";
 import { MoveSheet, OverviewDialog } from "./Dialogs";
 import { HistoryMenu, type HistoryInitial } from "./HistoryMenu";
-import { ArrowUpRightIcon, ChatIcon, CheckIcon, ChevronIcon, ClockIcon, ComposeIcon, FilesTabIcon, PlusIcon, SendIcon, SidebarIcon, UploadIcon } from "./icons";
+import { ChatIcon, ChevronIcon, ClockIcon, ComposeIcon, FilesTabIcon, PlusIcon, SendIcon, SidebarIcon, UploadIcon } from "./icons";
 import { type AnswerScope, MessageView, ScopeDivider, Thinking } from "./MessageView";
 import { AvatarButton, initialOf, PhoneHeader } from "./PhoneHeader";
 import { ScopeMenu } from "./ScopeMenu";
@@ -34,27 +36,13 @@ function useMediaQuery(query: string) {
 export const useIsPhone = () => useMediaQuery("(max-width: 767px)");
 /** 1200 px and up: the source viewer is a third column beside the chat. */
 const useIsWide = () => useMediaQuery("(min-width: 1200px)");
+/** 1280 px and up: an answer and its source fit side by side, so the source opens by itself. */
+const useIsRoomy = () => useMediaQuery("(min-width: 1280px)");
 
 export type ThreadItem = { kind: "message"; message: Message } | { kind: "divider"; id: string; text: string; dot: React.CSSProperties };
 
-export const STARTERS = ["What is the notice period for termination?", "Summarise the pricing table.", "What uptime is promised?", "Where should invoices be sent?"];
 export const STAGES = ["Searching your documents", "Reading the best passages", "Checking every quote against the file"];
 export const SAMPLE_CONTRACT = "northwind-msa.pdf";
-
-const STEP_META = [
-  ["Upload", "Add a file or try the samples.", "Upload"],
-  ["Ask", "Ask in plain words.", "Ask"],
-  ["See the source", "Click a number to open the passage.", "Open a source"],
-] as const;
-
-function checkStyle(done: boolean): React.CSSProperties {
-  return sx(
-    "width: 16px; height: 16px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-settle) var(--spring); " +
-      (done
-        ? "background: var(--c-17695a); color: var(--on); transform: none"
-        : "background: transparent; color: transparent; border: 1px solid var(--c-d9d5cd); transform: scale(calc(1 - 0.1 * var(--move)))"),
-  );
-}
 
 type Menu =
   | { kind: "file"; doc: DocumentInfo; pos: PopPos }
@@ -118,7 +106,6 @@ export interface AppViewProps {
   /** Seconds before another question may be sent (rate limit), 0 when free. */
   askWait: number;
   /** [uploaded, asked, opened a source]. */
-  steps: [boolean, boolean, boolean];
   confirmOpen?: boolean;
   confirmDialog?: React.ReactNode;
   toastView?: React.ReactNode;
@@ -160,7 +147,6 @@ export interface AppViewProps {
   onDropFiles: (files: FileList) => void;
   onSignOut: () => void;
   onDeleteAccount: () => void;
-  onSourceOpened: () => void;
   onRevealed: (id: string) => void;
   onChooseScopeAll: () => void;
 }
@@ -170,9 +156,10 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
   const phoneNow = useIsPhone();
   const isPhone = p.phone ?? phoneNow;
   const isWide = useIsWide();
+  const isRoomy = useIsRoomy();
   const [sideOpen, setSideOpen] = useState(initial?.sideOpen ?? true);
   const [tab, setTab] = useState<"files" | "chat">(initial?.tab ?? (documents.length ? "chat" : "files"));
-  const [viewer, setViewer] = useState<{ messageId: string; n: number } | null>(initial?.viewer ?? null);
+  const [viewer, setViewer] = useState<{ messageId: string; n: number; q?: number } | null>(initial?.viewer ?? null);
   const [history, setHistory] = useState<{ pos: { right: number; top: number }; now: number } | null>(() =>
     initial?.history ? { pos: initial.history.pos, now: initial.history.now } : null,
   );
@@ -209,7 +196,6 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [creatingFolder, setCreatingFolder] = useState(initial?.creatingFolder ?? false);
   const [settingsOpen, setSettingsOpen] = useState(initial?.settings ?? false);
-  const topAnchor = useRef<HTMLDivElement>(null);
   const threadEl = useRef<HTMLDivElement>(null);
   const threadBody = useRef<HTMLDivElement>(null);
   const composerAnchor = useRef<HTMLDivElement>(null);
@@ -355,6 +341,23 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
     setViewer(null);
   }
 
+  // With room for both, an answer comes with its source open beside it. Closing the source is
+  // remembered until the person opens one again.
+  const [sourceClosed, setSourceClosed] = useState(false);
+  const closeSource = () => {
+    setSourceClosed(true);
+    setViewer(null);
+  };
+  const [revealedId, setRevealedId] = useState<string | null>(null);
+  const newest = p.asking || (p.freshId !== null && p.freshId !== revealedId && thread.some((t) => t.kind === "message" && t.message.id === p.freshId)) ? undefined : thread.findLast((t) => t.kind === "message" && t.message.role === "assistant");
+  const newestSource = newest?.kind === "message" ? newest.message.sources.find((s) => s.kind === "cited") : undefined;
+  const beside = isRoomy && newest?.kind === "message" && newestSource ? newest.message.id : null;
+  const [paired, setPaired] = useState<string | null>(null);
+  if (beside !== paired) {
+    setPaired(beside);
+    if (beside && newestSource && !sourceClosed) setViewer({ messageId: beside, n: newestSource.n });
+  }
+
   const closeHistory = (refocus = false) => {
     setHistory(null);
     if (refocus) historyBtn.current?.focus();
@@ -367,14 +370,14 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
   useEffect(() => {
     if (!selecting) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || historyOpen || viewerOpen) return;
+      if (e.key !== "Escape" || e.defaultPrevented || historyOpen) return;
       e.preventDefault();
       setSelecting(false);
       setSelectedIds(new Set());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selecting, historyOpen, viewerOpen]);
+  }, [selecting, historyOpen]);
   useEffect(() => {
     if (!historyOpen && !viewerOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -383,17 +386,18 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
       if (historyOpen) {
         setHistory(null);
         historyBtn.current?.focus();
-      } else setViewer(null);
+      } else if (!selecting) closeSource();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [historyOpen, viewerOpen]);
+  }, [historyOpen, viewerOpen, selecting]);
 
   const info = scopeInfo(scope, documents, folders);
   const hasDocs = documents.length > 0;
-  const allSteps = p.steps.every(Boolean);
   const empty = thread.length === 0;
   const busyUploads = p.uploads.some((u) => u.stage !== "done" && u.stage !== "error");
+  /** Nothing to ask yet, so the question box gives way to the two ways to add a file. */
+  const firstVisit = !isPhone && empty && !hasDocs && !busyUploads;
   const credits = usage?.credits;
   const creditsOut = !!credits && !credits.unlimited && credits.left !== null && credits.left < credits.perQuestion;
   const dailyCapReached = !!usage && usage.questionsToday.used >= usage.questionsToday.limit;
@@ -469,10 +473,10 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
     return [
       { label: "Chat with this file", icon: "chat", onSelect: () => pickScope({ kind: "doc", id: d.id }) },
       { label: folder ? "Move to another folder" : "Move to a folder", icon: "move", hint: folder?.name, onSelect: () => openMove(d) },
-      { label: "Upload new version", icon: "up", hint: `v${d.currentVersion + 1}`, onSelect: () => p.onPickVersion(d) },
-      ...(sample ? [{ label: "Use the sample revision", icon: "up" as const, hint: "v2", onSelect: p.onSampleRevision }] : []),
+      { label: "Upload new version", icon: "up", onSelect: () => p.onPickVersion(d) },
+      ...(sample ? [{ label: "Use the sample revision", icon: "up" as const, onSelect: p.onSampleRevision }] : []),
       ...(d.currentVersion > 1
-        ? [{ label: d.currentVersion === 2 ? "v1 replaced, text deleted" : `v1–v${d.currentVersion - 1} replaced, text deleted`, icon: "history" as const, hint: `v${d.currentVersion}`, info: true }]
+        ? [{ label: `On version ${d.currentVersion}`, icon: "history" as const, info: true }]
         : []),
       ...(p.features.answers || d.summary
         ? [
@@ -545,7 +549,7 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
           <div className="ell accthead-mail">{p.user.email}</div>
           {usage && (
             <div className="accthead-use">
-              {usage.documents.used} of {usage.documents.limit} documents · {usage.questionsToday.used} question{usage.questionsToday.used === 1 ? "" : "s"} today
+              {usage.documents.used} of {usage.documents.limit} documents, {usage.questionsToday.used} question{usage.questionsToday.used === 1 ? "" : "s"} today
             </div>
           )}
         </div>
@@ -560,15 +564,13 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
           pos: fromRow ? { up: true, left: Math.max(8, rect.left), bottom: Math.max(8, window.innerHeight - rect.top + 6) } : popPosition(rect),
         });
 
-  const steps = STEP_META.map((m, i) => ({ title: m[0], body: m[1], short: m[2], done: p.steps[i] }));
-  const next = p.steps.indexOf(false);
 
   const shownHistory = history ?? lastHistory;
   const phoneTab = (t: "files" | "chat", label: string, icon: React.ReactNode, onSelect: () => void) => (
-    <button type="button" role="tab" className="btn tab" aria-selected={tab === t} aria-controls={t === "files" ? "tab-files" : "tab-chat"} onClick={onSelect}>
+    <Btn type="button" role="tab" className="btn tab" aria-selected={tab === t} aria-controls={t === "files" ? "tab-files" : "tab-chat"} onClick={onSelect}>
       {icon}
       <span>{label}</span>
-    </button>
+    </Btn>
   );
 
   return (
@@ -626,7 +628,7 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
           <main id="tab-chat" className="panel" style={sx("flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: var(--safe-top)")}>
             {isPhone ? (
               <PhoneHeader title={chatTitle} lined={threadLined}>
-                <button
+                <Btn
                   ref={historyBtn}
                   type="button"
                   className={`btn ib tap${history ? " on" : ""}`}
@@ -637,53 +639,24 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                   aria-label="History"
                 >
                   <ClockIcon />
-                </button>
-                <button type="button" className="btn ib tap" onClick={newChat} aria-label="New chat">
+                </Btn>
+                <Btn type="button" className="btn ib tap" onClick={newChat} aria-label="New chat">
                   <ComposeIcon />
-                </button>
+                </Btn>
                 <AvatarButton email={p.user.email} open={menu?.kind === "account"} onOpen={(rect) => openAccount(rect, false)} />
               </PhoneHeader>
             ) : (
               <div style={sx("height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px")}>
                 <div style={sx("display: flex; align-items: center; gap: 4px; min-width: 0")}>
                   {!sideOpen && (
-                    <button type="button" className="btn fade tap ib wide" onClick={toggleSide} aria-label="Open files panel" title="Open files panel">
+                    <Btn type="button" className="btn fade tap ib wide" onClick={toggleSide} aria-label="Open files panel" title="Open files panel">
                       <SidebarIcon />
-                    </button>
+                    </Btn>
                   )}
-                  <div ref={topAnchor} style={sx("position: relative; min-width: 0")}>
-                    <button
-                      type="button"
-                      className="btn scopebtn tap"
-                      onClick={() => setScopeMenu((m) => (m === "top" ? null : "top"))}
-                      aria-haspopup="menu"
-                      aria-expanded={scopeMenu === "top"}
-                      aria-label={`Chat scope: ${info.name}. Change scope`}
-                      style={sx(
-                        "min-width: 0; height: 34px; border: 0; border-radius: 10px; padding: 0 10px; display: inline-flex; align-items: center; gap: 8px; max-width: 62vw",
-                      )}
-                    >
-                      <span style={info.dot} />
-                      <span style={sx("font-size: 14px; font-weight: 600; color: var(--c-1d1c1a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis")}>{info.name}</span>
-                      <span style={sx("font-size: 12.5px; color: var(--c-6e6a64); white-space: nowrap")}>· {info.count}</span>
-                      <ChevronIcon />
-                    </button>
-                    <ScopeMenu
-                      open={scopeMenu === "top"}
-                      heading="This chat answers from"
-                      placement="below"
-                      items={items}
-                      searchOn={scopeSearchOn}
-                      query={scopeQ}
-                      onQuery={setScopeQ}
-                      onPick={pickScope}
-                      onClose={closeScopeMenu}
-                      anchor={topAnchor}
-                    />
-                  </div>
+                  <h1 className="ell chattitle">{chatTitle}</h1>
                 </div>
                 <div style={sx("display: flex; align-items: center; gap: 6px; flex: none")}>
-                  <button
+                  <Btn
                     ref={historyBtn}
                     type="button"
                     className={`btn tap hbtn${history ? " on" : ""}`}
@@ -695,20 +668,23 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                   >
                     <ClockIcon />
                     <span className="hlbl">History</span>
-                  </button>
-                  <button type="button" className="btn tap hbtn sq" onClick={newChat} aria-label="New chat" title="New chat">
-                    <ComposeIcon />
-                  </button>
+                  </Btn>
+                  {!empty && (
+                    <Btn type="button" className="btn tap hbtn" onClick={newChat} aria-label="New chat">
+                      <ComposeIcon />
+                      <span className="hlbl">New chat</span>
+                    </Btn>
+                  )}
                 </div>
               </div>
             )}
 
-            <div style={sx("flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column")}>
+            <div className={empty && !isPhone ? "tarea fresh" : "tarea"}>
               <div ref={threadEl} className="thread" style={sx("flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain")}>
                 {!p.features.answers && (
                   <div
                     style={sx(
-                      "max-width: 680px; margin: 4px auto 12px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--c-8a5a0b); background: var(--c-fbf3e2); border: 1px solid var(--c-f1dfb8); border-radius: 10px; padding: 7px 12px",
+                      "max-width: 680px; margin: 4px auto 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--c-8a5a0b); background: var(--c-fbf3e2); border: 1px solid var(--c-f1dfb8); border-radius: 8px; padding: 7px 12px",
                     )}
                   >
                     <span style={sx("font-weight: 600")}>Demo mode</span>
@@ -716,67 +692,31 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                   </div>
                 )}
                 {empty && isPhone && (
-                  <div className="cempty rise">
-                    <h2 className="cempty-h">{hasDocs ? "What would you like to know?" : "Ask your documents anything."}</h2>
-                    <p className="cempty-p">
-                      {hasDocs ? "Answers come only from your documents and quote the exact passage." : "Upload a file. Every answer shows the passage it came from."}
-                    </p>
-                    {hasDocs && documents.some((d) => d.name === SAMPLE_CONTRACT) && (
-                      <div className="cstarters" role="group" aria-label="Try asking">
-                        {STARTERS.map((label) => (
-                          <button key={label} type="button" className="btn cstarter" disabled={blocked} onClick={() => ask(label)}>
-                            <span>{label}</span>
-                            <ArrowUpRightIcon />
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                  <div className="cempty">
+                    <Hello hasDocs={hasDocs} body={hasDocs ? "Answers come only from your documents and quote the exact passage." : "Upload a file. Every answer shows the passage it came from."} />
+                    {hasDocs && <Starters documents={documents} disabled={blocked} onAsk={ask} />}
                     {!hasDocs && !busyUploads && (
                       <div className="cempty-acts">
-                        <button type="button" className="btn pbtn" onClick={p.onPickFile}>
+                        <Btn type="button" className="btn pbtn" onClick={p.onPickFile}>
                           <UploadIcon size={18} />
                           Upload files
-                        </button>
-                        <button type="button" className="btn ptextbtn" onClick={p.onLoadSamples}>
+                        </Btn>
+                        <Btn type="button" className="btn ptextbtn" onClick={p.onLoadSamples}>
                           Try sample documents
-                        </button>
+                        </Btn>
                       </div>
                     )}
                   </div>
                 )}
                 {empty && !isPhone && (
-                  <div className="rise" style={sx("max-width: 640px; margin: 0 auto; padding-top: 16vh; text-align: center")}>
-                    <h2 style={{ ...sx("margin: 0; font-weight: 400; font-size: 44px; line-height: 1.05; letter-spacing: -0.01em"), fontFamily: "var(--font-serif)" }}>
-                      {hasDocs ? "What would you like to know?" : "Ask your documents anything."}
-                    </h2>
-                    <p style={sx("margin: 12px auto 0; max-width: 460px; color: var(--c-6e6a64); line-height: 1.6; text-wrap: balance")}>
-                      {hasDocs
+                  <Hello
+                    hasDocs={hasDocs}
+                    body={
+                      hasDocs
                         ? "Answers use only your documents and quote the exact passage."
-                        : `Upload a ${FILE_TYPES_PHRASE} file. Every answer shows the passage it came from, and if your documents don't say, you're told so.`}
-                    </p>
-                    {!allSteps && (
-                      <div className="steps" style={sx("margin: 28px auto 0; max-width: 520px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: left")}>
-                        {steps.map((sp, i) => (
-                          <div
-                            key={sp.title}
-                            className={`rise d${i + 2}`}
-                            style={sx(
-                              `border-radius: 14px; padding: 12px; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); border: 1px solid ${i === next ? "var(--c-1d1c1a)" : "var(--c-e7e4de)"}; background: ${sp.done ? "var(--c-f4f2ee)" : "var(--c-ffffff)"}${i === next ? "; box-shadow: 0 0 0 1px var(--c-1d1c1a)" : ""}`,
-                            )}
-                          >
-                            <div style={sx("display: flex; align-items: center; justify-content: space-between")}>
-                              <span style={sx("font: 500 11px var(--font-mono); color: var(--c-6e6a64)")}>0{i + 1}</span>
-                              <span style={checkStyle(sp.done)}>
-                                <CheckIcon size={10} />
-                              </span>
-                            </div>
-                            <div style={sx("margin-top: 10px; font-size: 13.5px; font-weight: 500")}>{sp.title}</div>
-                            <div style={sx("margin-top: 2px; font-size: 12px; color: var(--c-6e6a64); line-height: 1.45")}>{sp.body}</div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                        : `Upload a ${FILE_TYPES_PHRASE} file. Every answer shows the passage it came from, and if your documents don't say, you're told so.`
+                    }
+                  />
                 )}
                 <div ref={threadBody} className={opening ? "tbody topen" : "tbody"} style={sx("max-width: 680px; margin: 0 auto; padding: 8px 0 24px; display: flex; flex-direction: column; gap: 24px")}>
                   {thread.map((t, i) => {
@@ -793,62 +733,68 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                         scope={p.answerScopes[m.id]}
                         open={viewerSource && viewer?.messageId === m.id ? viewer.n : 0}
                         glow={p.glowId === m.id}
-                        onOpenSource={(n) => {
-                          setViewer({ messageId: m.id, n });
+                        openQuote={viewer?.q ?? 0}
+                        onOpenSource={(n, q) => {
+                          setSourceClosed(false);
+                          setViewer({ messageId: m.id, n, q });
                           setHistory(null);
-                          p.onSourceOpened();
                         }}
+                        onUpload={p.onPickFile}
                         onAskAgain={question ? () => ask(question) : undefined}
                         latest={latest}
-                        onRevealed={() => p.onRevealed(m.id)}
+                        onRevealed={() => {
+                          setRevealedId(m.id);
+                          p.onRevealed(m.id);
+                        }}
                       />
                     );
                   })}
-                  {p.asking && (p.askingHere ?? true) && !revealing && <Thinking text={STAGES[Math.min(p.stage, STAGES.length - 1)]} />}
+                  {p.asking && (p.askingHere ?? true) && !revealing && <Thinking stages={STAGES} at={Math.min(p.stage, STAGES.length - 1)} />}
                 </div>
               </div>
-              <button type="button" className={`jump hit${showJump ? " on" : ""}`} onClick={jumpToLatest} inert={!showJump} aria-hidden={!showJump}>
+              <Btn type="button" className={`jump hit${showJump ? " on" : ""}`} onClick={jumpToLatest} inert={!showJump} aria-hidden={!showJump}>
                 <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 5v14M6 13l6 6 6-6" />
                 </svg>
                 Jump to latest
-              </button>
+              </Btn>
             </div>
 
-            <div className="cmp" style={sx("flex: none; padding-left: 12px; padding-right: 12px")}>
+            {firstVisit && (
+              <div className="firstacts rise">
+                <div>
+                  <Btn type="button" className="btn pri" onClick={p.onPickFile}>
+                    Upload files
+                  </Btn>
+                  <Btn type="button" className="btn sec" onClick={p.onLoadSamples}>
+                    Try sample documents
+                  </Btn>
+                </div>
+                <p>Or drop files anywhere in the left panel.</p>
+              </div>
+            )}
+            <div className="cmp" hidden={firstVisit} style={sx("flex: none; padding-left: 12px; padding-right: 12px")}>
               <div style={sx("max-width: 680px; margin: 0 auto")}>
-                {!empty && !allSteps && (
-                  <div className="rise t13" style={sx("margin-bottom: 10px; display: flex; justify-content: center; gap: 14px; font-size: 12px; color: var(--c-6e6a64)")}>
-                    {steps.map((sp) => (
-                      <span key={sp.title} style={sx("display: inline-flex; align-items: center; gap: 6px")}>
-                        <span style={checkStyle(sp.done)}>
-                          <CheckIcon size={10} />
-                        </span>
-                        {sp.short}
-                      </span>
-                    ))}
-                  </div>
-                )}
                 {notice && (
                   <div
                     role="status"
                     className="rise t13"
                     style={sx(
                       notice.tone === "amber"
-                        ? "margin-bottom: 10px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; line-height: 1.5; color: var(--c-8a5a0b); background: var(--c-fbf3e2); border: 1px solid var(--c-f1dfb8); border-radius: 10px; padding: 7px 12px"
-                        : "margin-bottom: 10px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; line-height: 1.5; color: var(--c-4a4743); background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 10px; padding: 7px 8px 7px 12px",
+                        ? "margin-bottom: 10px; display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.5; color: var(--c-8a5a0b); background: var(--c-fbf3e2); border: 1px solid var(--c-f1dfb8); border-radius: 8px; padding: 7px 12px"
+                        : "margin-bottom: 10px; display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.5; color: var(--c-4a4743); background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 8px; padding: 7px 8px 7px 12px",
                     )}
                   >
                     <span style={sx("flex: 1")}>{notice.text}</span>
                     {notice.action && (
-                      <button
+                      <Btn
                         type="button"
                         className="btn"
                         onClick={notice.action.onClick}
-                        style={sx("height: 26px; flex: none; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 7px; padding: 0 10px; font-size: 12px; color: var(--c-1d1c1a)")}
+                        style={sx("height: 26px; flex: none; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 8px; padding: 0 10px; font-size: 12px; color: var(--c-1d1c1a)")}
                       >
                         {notice.action.label}
-                      </button>
+                      </Btn>
                     )}
                   </div>
                 )}
@@ -858,7 +804,7 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                     if (canSend) ask(p.question);
                   }}
                   style={sx(
-                    "position: relative; background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 22px; padding: 10px 10px 10px 18px; box-shadow: var(--elev-2)",
+                    "position: relative; background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 16px; padding: 10px 10px 10px 18px; box-shadow: var(--elev-2)",
                   )}
                 >
                   <SlashMenu open={slashOpen} commands={slashList} active={slashIndex} onHover={setSlashActive} onPick={pickSlash} />
@@ -924,7 +870,7 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                       anchor={composerAnchor}
                     />
                     <div style={sx("display: flex; gap: 6px; align-items: center; min-width: 0")}>
-                      <button
+                      <Btn
                         type="button"
                         className="btn tap"
                         onClick={p.onPickFile}
@@ -934,8 +880,8 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                         )}
                       >
                         <PlusIcon size={15} />
-                      </button>
-                      <button
+                      </Btn>
+                      <Btn
                         type="button"
                         className="btn tap chip solid t13"
                         onClick={() => setScopeMenu((m) => (m === "composer" ? null : "composer"))}
@@ -943,21 +889,15 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                         aria-expanded={scopeMenu === "composer"}
                         aria-label={`Asking ${info.name}, ${info.count}. Change what to ask`}
                         style={sx(
-                          "height: 32px; min-width: 0; border-radius: 99px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--c-1d1c1a)",
+                          "height: 32px; min-width: 0; border-radius: 99px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--c-1d1c1a)",
                         )}
                       >
-                        <span className="wide" style={sx("color: var(--c-6e6a64)")}>
-                          Asking
-                        </span>
                         <span style={info.dot} />
                         <span style={sx("max-width: 34vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis")}>{info.name}</span>
-                        <span className="wide" style={sx("color: var(--c-6e6a64); white-space: nowrap")}>
-                          · {info.count}
-                        </span>
                         <ChevronIcon size={12} />
-                      </button>
+                      </Btn>
                     </div>
-                    <button
+                    <Btn
                       type="submit"
                       className="btn hit"
                       aria-label="Ask"
@@ -968,62 +908,20 @@ export function AppView({ composerRef, ...p }: AppViewProps) {
                       )}
                     >
                       <SendIcon />
-                    </button>
+                    </Btn>
                   </div>
                 </form>
-                {empty && !isPhone && documents.some((d) => d.name === SAMPLE_CONTRACT) && (
-                  <div className="rise starters" style={sx("margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center")}>
-                    {STARTERS.map((label) => (
-                      <button
-                        key={label}
-                        type="button"
-                        className="btn chip"
-                        disabled={blocked}
-                        onClick={() => ask(label)}
-                        style={sx("height: 34px; border-radius: 99px; padding: 0 14px; font-size: 13px; color: var(--c-4a4743)")}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+                {empty && !isPhone && hasDocs && <Starters documents={documents} disabled={blocked} onAsk={ask} />}
+                {p.question.length > maxChars * 0.9 && (
+                  <p className="climit">
+                    {p.question.length} of {maxChars} characters
+                  </p>
                 )}
-                {empty && !isPhone && !hasDocs && !busyUploads && (
-                  <div className="rise" style={sx("margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center")}>
-                    <button
-                      type="button"
-                      className="btn chip"
-                      onClick={p.onLoadSamples}
-                      style={sx("height: 36px; border-radius: 99px; padding: 0 16px; font-size: 13px; color: var(--c-1d1c1a)")}
-                    >
-                      Try with sample documents
-                    </button>
-                    <button
-                      type="button"
-                      className="btn chip"
-                      onClick={p.onPickFile}
-                      style={sx("height: 36px; border-radius: 99px; padding: 0 16px; font-size: 13px; color: var(--c-4a4743)")}
-                    >
-                      Upload your own
-                    </button>
-                    <button
-                      type="button"
-                      className="btn chip"
-                      onClick={p.onPickFolder}
-                      style={sx("height: 36px; border-radius: 99px; padding: 0 16px; font-size: 13px; color: var(--c-4a4743)")}
-                    >
-                      Upload a folder
-                    </button>
-                  </div>
-                )}
-                <p className="wide" style={sx("margin: 10px 0 0; text-align: center; font-size: 11.5px; color: var(--c-6e6a64)")}>
-                  Answers come only from your documents, and every quote is checked against the file.
-                  {p.question.length > maxChars * 0.9 ? ` ${p.question.length} of ${maxChars} characters.` : ""}
-                </p>
               </div>
             </div>
           </main>
 
-          <SourceViewer source={viewerSource} phone={isPhone} wide={isWide} onClose={() => setViewer(null)} />
+          <SourceViewer source={viewerSource} quote={viewer?.q ?? 0} onQuote={(q) => setViewer((v) => v && { ...v, q })} phone={isPhone} wide={isWide} onClose={closeSource} />
         </div>
 
         <nav className="tabbar" role="tablist" aria-label="Sections">

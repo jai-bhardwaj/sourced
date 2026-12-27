@@ -1,9 +1,11 @@
 "use client";
 
+import { Btn } from "./ax";
+import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSheetDrag } from "@/lib/sheet";
 import { PICTURE_EXTENSIONS } from "@/lib/api";
-import { ALL_DOT, dotStyle, FOLDER_HEX, MONO, SERIF, sx } from "@/lib/sx";
+import { ALL_DOT, dotStyle, FOLDER_HEX, SERIF, sx } from "@/lib/sx";
 import type { FolderColor } from "@/lib/types";
 import { MenuIcon, type MenuIconName } from "./icons";
 
@@ -221,42 +223,18 @@ export function ConfirmDialog({
   onConfirm: () => void;
 }) {
   return (
-    <Overlay
-      open={open}
-      top={top}
-      labelledBy={top ? "dlg-top-title" : "dlg-title"}
-      onClose={onCancel}
-      panelStyle={sx(
-        "width: min(92vw, 400px); background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 18px; padding: 22px; box-shadow: var(--elev-3)",
-      )}
-    >
-      <h2 id={top ? "dlg-top-title" : "dlg-title"} style={sx("margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em")}>
-        {request?.title ?? ""}
-      </h2>
-      <p style={sx("margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--c-4a4743); white-space: pre-line")}>{request?.body ?? ""}</p>
-      <div style={sx("margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px")}>
-        <button
-          type="button"
-          className="btn tap"
-          data-autofocus={request?.danger === false ? undefined : true}
-          onClick={onCancel}
-          style={sx("height: 36px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 10px; padding: 0 14px; font-size: 13px; color: var(--c-1d1c1a)")}
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          className="btn tap"
-          data-autofocus={request?.danger === false ? true : undefined}
-          onClick={onConfirm}
-          style={sx(
-            `height: 36px; border: 0; background: ${request?.danger === false ? "var(--c-1d1c1a)" : "var(--c-b42318)"}; border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 500; color: var(--on)`,
-          )}
-        >
-          {request?.confirmLabel ?? "Delete"}
-        </button>
-      </div>
-    </Overlay>
+    <AlertDialog
+      isOpen={open}
+      onOpenChange={(on) => {
+        if (!on) onCancel();
+      }}
+      title={request?.title ?? ""}
+      description={request?.body ?? ""}
+      actionLabel={request?.confirmLabel ?? "Delete"}
+      actionVariant={request?.danger === false ? "primary" : "destructive"}
+      onAction={onConfirm}
+      className={top ? "axconfirm top" : "axconfirm"}
+    />
   );
 }
 
@@ -389,7 +367,7 @@ export function PopMenu({
 
   return (
     <>
-      <button ref={dim} type="button" className={`popscrim${over ? " over" : ""}${open ? " on" : ""}`} aria-label="Close menu" tabIndex={-1} onClick={onClose} />
+      <Btn ref={dim} type="button" className={`popscrim${over ? " over" : ""}${open ? " on" : ""}`} aria-label="Close menu" tabIndex={-1} onClick={onClose} />
       <div
         ref={sheet}
         className={`pop${over ? " over" : ""}${className ? ` ${className}` : ""}${open ? " on" : ""}${pos?.up ? " up" : ""}${pos?.fromRight ? " from-r" : ""}`}
@@ -409,7 +387,7 @@ export function PopMenu({
           <div data-sheet-handle="">
             <span className="grab" aria-hidden />
             {header ?? (
-              <div className="ell poptitle" style={sx("padding: 7px 9px 5px; font-size: 11.5px; font-weight: 500; color: var(--c-6e6a64)")}>
+              <div className="ell poptitle" style={sx("padding: 7px 9px 5px; font-size: 12px; font-weight: 500; color: var(--c-6e6a64)")}>
                 {title}
               </div>
             )}
@@ -417,7 +395,7 @@ export function PopMenu({
           {items.map((o) => (
             <div key={o.label}>
               {o.divider && <div role="separator" style={sx("height: 1px; background: var(--c-efece6); margin: 4px 6px")} />}
-              <button
+              <Btn
                 type="button"
                 role="menuitem"
                 className="btn mi"
@@ -436,18 +414,18 @@ export function PopMenu({
                 <span className="ell" style={sx("flex: 1")}>
                   {o.label}
                 </span>
-                {o.hint && <span style={{ font: `500 11px ${MONO}`, color: "var(--c-8a867f)" }}>{o.hint}</span>}
-              </button>
+                {o.hint && <span style={{ fontSize: 12, color: "var(--c-6e6a64)" }}>{o.hint}</span>}
+              </Btn>
             </div>
           ))}
-          <button
+          <Btn
             type="button"
             className="btn tap ponly"
             onClick={onClose}
-            style={sx("margin-top: 8px; width: 100%; height: 44px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 10px; font-size: 14px; color: var(--c-4a4743)")}
+            style={sx("margin-top: 8px; width: 100%; height: 44px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 8px; font-size: 14px; color: var(--c-4a4743)")}
           >
             Cancel
-          </button>
+          </Btn>
         </div>
       </div>
     </>

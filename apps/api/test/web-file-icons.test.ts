@@ -12,7 +12,7 @@ describe("file icons are the same on every screen", () => {
   it("draws every file row with the one file-type icon, phone or desktop", () => {
     const sidebar = src("Sidebar.tsx");
     expect(sidebar).not.toContain("KindBadge");
-    expect(sidebar).toMatch(/<FileTypeIcon kind=\{p\.kind\} size=\{p\.isPhone \? 36 : 32\} \/>/);
+    expect(sidebar).toMatch(/<FileTypeIcon kind=\{p\.kind\} size=\{p\.isPhone \? 28 : 20\} \/>/);
   });
 
   it("keeps no second, older file badge around to drift back in", () => {

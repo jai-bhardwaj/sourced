@@ -1,20 +1,32 @@
 "use client";
 
+import { AuthInput, Btn } from "./ax";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError, signOutSettled } from "@/lib/api";
 import { afterExit, MOTION, useReducedMotion } from "@/lib/motion";
 import { checkAuthFields, liveMismatch, MIN_PASSWORD, passwordRules, type AuthField, type FieldErrors } from "@/lib/authChecks";
+import type { Block } from "@/lib/pageBlocks";
 import { SERIF, sx } from "@/lib/sx";
 import { CheckIcon, EyeIcon } from "./icons";
+import { Page } from "./Page";
 import { deadlineIn, Dots, shortWait, useSecondsLeft, Wordmark } from "./ui";
 
-const LOOP_MS = 9500;
 const STILL_MS = 6000;
+const DEMO_PAGE: Block[] = [
+  { t: "title", text: "Master Services Agreement (Revision 2)" },
+  { t: "p", text: "This agreement is between Northwind Analytics Pvt. Ltd. (the Provider) and the Customer named in the order form." },
+  { t: "h", text: "1. Term and termination" },
+  { t: "p", text: "The agreement runs for twelve months from the effective date and renews automatically for further twelve-month terms. Either party may terminate for convenience by giving sixty (60) days written notice to the other party." },
+  { t: "p", text: "Either party may terminate immediately if the other party commits a material breach that is not cured within fifteen days of written notice." },
+  { t: "h", text: "2. Confidentiality" },
+  { t: "p", text: "Each party will keep the other party's confidential information secret for five years after the agreement ends." },
+];
+const DEMO_QUOTES = ["giving sixty (60) days written notice"];
 const FULL = "Either party can end the agreement by giving sixty (60) days written notice";
 
-/** The prototype's demoVals(t): what the answer demo shows t ms into its 9.5 s loop. */
+/** The prototype's demoVals(t): what the answer demo shows t ms in; it plays once and stays. */
 export function demoFrame(t: number) {
   const streamStart = 2300;
   const streamEnd = 4200;
@@ -40,70 +52,33 @@ export function AuthDemo({ at }: { at?: number }) {
   useEffect(() => {
     if (reduced || at !== undefined) return;
     const start = Date.now();
-    const iv = setInterval(() => setT((Date.now() - start) % LOOP_MS), 70);
+    const iv = setInterval(() => {
+      const now = Date.now() - start;
+      setT(Math.min(now, STILL_MS));
+      if (now >= STILL_MS) clearInterval(iv);
+    }, 70);
     return () => clearInterval(iv);
   }, [reduced, at]);
   const d = demoFrame(at ?? (reduced ? STILL_MS : t));
   return (
-    <div
-      aria-hidden
-      style={sx(
-        "background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 18px; padding: 22px; min-height: 330px; box-shadow: var(--elev-2)",
-      )}
-    >
-      <div style={sx("display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--c-6e6a64)")}>
-        <span style={sx("width: 8px; height: 8px; border-radius: 3px; background: var(--c-6f86a6)")} />
-        Legal · 1 doc
-      </div>
-      {d.q && (
-        <p className="rise" style={sx("margin: 16px 0 0 auto; width: fit-content; background: var(--c-f4f2ee); border-radius: 14px; padding: 8px 14px; font-size: 13px")}>
-          What is the notice period for termination?
-        </p>
-      )}
-      {d.dots && (
-        <div className="fade" style={sx("margin-top: 18px; display: flex; gap: 10px; align-items: center")}>
-          <Dots />
-          <span className="shim" style={sx("font-size: 12.5px")}>
-            Checking every quote against the file
-          </span>
-        </div>
-      )}
-      {d.a && (
-        <p style={sx("margin: 18px 0 0; font-size: 14px; line-height: 1.65")}>
-          {d.text}
+    <div className="ademo" aria-hidden>
+      <div className="aqa">
+        <p className={`aq${d.q ? " on" : ""}`}>How much notice ends the contract?</p>
+        <p className="aa">
+          {d.dots && <Dots />}
+          {d.a && d.text}
           {d.caret && <span className="caret" />}
-          {d.pill && <span className={d.pillOn ? "cite on" : "cite"}>1</span>}
+          {d.pill && <span className="cite on">1</span>}
         </p>
-      )}
-      <div className={d.open ? "exp on" : "exp"}>
-        <div>
-          <div style={sx("margin-top: 14px; border: 1px solid var(--c-e7e4de); border-radius: 12px; padding: 12px 14px; background: var(--c-faf9f6)")}>
-            <div style={sx("display: flex; gap: 8px; font-size: 12px; color: var(--c-6e6a64)")}>
-              <span style={sx("font-weight: 500; color: var(--c-1d1c1a)")}>northwind-msa.pdf</span>
-              <span>page 1</span>
-              <span>v2</span>
-            </div>
-            <p style={sx("margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--c-4a4743)")}>
-              …may terminate for convenience by{" "}
-              <mark style={{ ...sx("border-radius: 3px; padding: 0 2px; color: var(--c-1d1c1a); transition: background-color var(--dur-screen) var(--ease-out)"), background: d.marked ? "var(--c-fbebc3)" : "transparent" }}>
-                giving sixty (60) days written notice
-              </mark>{" "}
-              to the other party.
-            </p>
-          </div>
-        </div>
       </div>
-      {d.ok && (
-        <p className="rise" style={sx("margin: 14px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--accent-text)")}>
-          <CheckIcon />
-          Sourced · quote matched word for word
-        </p>
-      )}
+      <div className="asheet">
+        <div className="asname">northwind-msa.pdf</div>
+        <Page blocks={DEMO_PAGE} quotes={DEMO_QUOTES} active={d.marked ? 0 : -1} />
+      </div>
     </div>
   );
 }
 
-const LABEL = "font-size: 13px; font-weight: 500; color: var(--c-4a4743)";
 const FIELD_ERROR = "display: block; margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--c-a1402e)";
 type Field = AuthField;
 /** The phone layout asks for the email first, then the password. */
@@ -178,7 +153,7 @@ function ProofCard({ className }: { className: string }) {
       </p>
       <p className="pc-ok">
         <CheckIcon />
-        Sourced · northwind-msa.pdf, page 1
+        Matches northwind-msa.pdf, page 1
       </p>
     </div>
   );
@@ -381,14 +356,14 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
         <div className={`pa-main ${switchIn}`}>
           <ProofCard className={arrived ? "" : "rise d2"} />
           <h1 key={`h-${step}`} className={`pa-h ${enter(3)} ${stepIn}`}>
-            {onPasswordStep ? (isSignup ? "Create a password" : "Enter your password") : isSignup ? "Create your account" : "Welcome back"}
+            {onPasswordStep ? (isSignup ? "Create a password" : "Enter your password") : isSignup ? "Create your account" : "Sign in"}
           </h1>
           {onPasswordStep ? (
             <p key="s-password" className={`pa-chip ${enter(3)} ${stepIn}`}>
               <span className="pa-chipmail">{phoneEmail}</span>
-              <button type="button" className="pa-change" onClick={changeEmail} disabled={busy} aria-label={`Change email (${phoneEmail})`}>
+              <Btn type="button" className="pa-change" onClick={changeEmail} disabled={busy} aria-label={`Change email (${phoneEmail})`}>
                 Change
-              </button>
+              </Btn>
             </p>
           ) : (
             <p key="s-email" className={`pa-sub ${enter(3)} ${stepIn}`}>
@@ -401,21 +376,15 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                 {/* The accepted email, kept in the form for the request and for password managers. */}
                 <input className="srOnly" type="email" name="email" autoComplete="username" value={phoneEmail} readOnly tabIndex={-1} aria-hidden />
                 <div style={sx("position: relative")}>
-                  <label style={sx("display: block")}>
-                    <span className="pa-lab">Password</span>
-                    <input
+                  <AuthInput label="Password"
                       ref={pPasswordRef}
                       id={pPasswordId}
                       className="authin pw pa-in"
                       type={showPassword ? "text" : "password"}
                       name="password"
-                      required
                       minLength={isSignup ? MIN_PASSWORD : undefined}
                       maxLength={isSignup ? 128 : 256}
                       autoComplete={isSignup ? "new-password" : "current-password"}
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
                       enterKeyHint={isSignup ? "next" : "go"}
                       placeholder={isSignup ? "At least 10 characters" : "Your password"}
                       defaultValue={preview?.password}
@@ -423,8 +392,7 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                       aria-describedby={pPasswordDescribedBy}
                       onChange={onPassword}
                     />
-                  </label>
-                  <button
+                  <Btn
                     type="button"
                     className="pwtog pa-tog"
                     onClick={() => setShowPassword((v) => !v)}
@@ -432,7 +400,7 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                     aria-controls={isSignup ? `${pPasswordId} ${pConfirmId}` : pPasswordId}
                   >
                     <EyeIcon off={showPassword} />
-                  </button>
+                  </Btn>
                 </div>
                 {fieldErrors.password && (
                   <span id={pPasswordErrId} className="pa-err">
@@ -441,20 +409,14 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                 )}
                 {isSignup && (
                   <>
-                    <label style={sx("display: block; margin-top: 12px")}>
-                      <span className="pa-lab">Confirm password</span>
-                      <input
+                    <AuthInput label="Confirm password"
                         ref={pConfirmRef}
                         id={pConfirmId}
                         className="authin pa-in"
                         type={showPassword ? "text" : "password"}
                         name="confirm"
-                        required
                         maxLength={128}
                         autoComplete="new-password"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
                         enterKeyHint="go"
                         placeholder="Type it again"
                         defaultValue={preview?.confirm}
@@ -462,7 +424,6 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                         aria-describedby={[confirmError ? pConfirmErrId : null, pPasswordNoteId].filter(Boolean).join(" ")}
                         onChange={onConfirm}
                       />
-                    </label>
                     {confirmError && (
                       <span id={pConfirmErrId} className="pa-err">
                         {confirmError}
@@ -474,20 +435,14 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
               </div>
             ) : (
               <div key="f-email" className={stepIn}>
-                <label style={sx("display: block")}>
-                  <span className="pa-lab">Email</span>
-                  <input
+                <AuthInput label="Email"
                     ref={pEmailRef}
                     className="authin pa-in"
                     type="email"
                     name="email"
                     inputMode="email"
                     autoComplete="email"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
                     enterKeyHint="next"
-                    required
                     maxLength={254}
                     defaultValue={phoneEmail}
                     placeholder="you@company.com"
@@ -495,7 +450,6 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                     aria-describedby={fieldErrors.email ? pEmailErrId : undefined}
                     onChange={() => clearField("email")}
                   />
-                </label>
                 {fieldErrors.email && (
                   <span id={pEmailErrId} className="pa-err">
                     {fieldErrors.email}
@@ -505,10 +459,10 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
             )}
             {/* Kept in the page, empty, so screen readers announce an error when one appears. */}
             <div role="alert">{error && <p className="pa-banner rise">{error}</p>}</div>
-            <button type="submit" className="btn pa-btn" disabled={busy || (onPasswordStep && waitLeft > 0)} style={{ opacity: onPasswordStep && waitLeft > 0 ? 0.6 : 1 }}>
+            <Btn type="submit" className="btn pa-btn" disabled={busy || (onPasswordStep && waitLeft > 0)} style={{ opacity: onPasswordStep && waitLeft > 0 ? 0.6 : 1 }}>
               {busy && <Dots color="var(--c-faf9f6)" />}
               {pLabel}
-            </button>
+            </Btn>
           </form>
           {!onPasswordStep && (
             <p className={`pa-switch ${enter(5)}`}>
@@ -536,27 +490,21 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
               <Wordmark size={26} />
             </div>
             <h1 className="rise d2 authh" style={{ ...sx("font-weight: 400; line-height: 1.05; letter-spacing: -0.01em"), fontFamily: SERIF }}>
-              {isSignup ? "Create your account" : "Welcome back"}
+              {isSignup ? "Create your account" : "Sign in"}
             </h1>
             <p className="rise d3 wide" style={sx("margin: 10px 0 0; color: var(--c-6e6a64); line-height: 1.55")}>
-              Ask questions about your own documents. Every answer shows the exact passage it came from.
+              Ask your own documents. Every answer opens the page it came from.
             </p>
             <form className="rise d4 authform" noValidate onSubmit={submit} aria-busy={busy} style={sx("display: flex; flex-direction: column; gap: 14px")}>
               <div>
-                <label style={sx("display: block")}>
-                  <span style={sx(LABEL)}>Email</span>
-                  <input
+                <AuthInput label="Email"
                     ref={emailRef}
                     className="authin"
                     type="email"
                     name="email"
                     inputMode="email"
                     autoComplete="email"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
                     enterKeyHint="go"
-                    required
                     maxLength={254}
                     defaultValue={preview?.email}
                     autoFocus={!preview}
@@ -568,7 +516,6 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                       clearField("email");
                     }}
                   />
-                </label>
                 {fieldErrors.email && (
                   <span id={emailErrId} style={sx(FIELD_ERROR)}>
                     {fieldErrors.email}
@@ -578,21 +525,15 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
               <div>
                 {/* The show/hide button sits over the field's right end, outside the label. */}
                 <div style={sx("position: relative")}>
-                  <label style={sx("display: block")}>
-                    <span style={sx(LABEL)}>Password</span>
-                    <input
+                  <AuthInput label="Password"
                       ref={passwordRef}
                       id={passwordId}
                       className="authin pw"
                       type={showPassword ? "text" : "password"}
                       name="password"
-                      required
                       minLength={isSignup ? MIN_PASSWORD : undefined}
                       maxLength={isSignup ? 128 : 256}
                       autoComplete={isSignup ? "new-password" : "current-password"}
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
                       enterKeyHint={isSignup ? "next" : "go"}
                       placeholder={isSignup ? "At least 10 characters" : "Your password"}
                       defaultValue={preview?.password}
@@ -600,8 +541,7 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                       aria-describedby={passwordDescribedBy}
                       onChange={onPassword}
                     />
-                  </label>
-                  <button
+                  <Btn
                     type="button"
                     className="pwtog"
                     onClick={() => setShowPassword((v) => !v)}
@@ -609,7 +549,7 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                     aria-controls={isSignup ? `${passwordId} ${confirmId}` : passwordId}
                   >
                     <EyeIcon off={showPassword} />
-                  </button>
+                  </Btn>
                 </div>
                 {fieldErrors.password && (
                   <span id={passwordErrId} style={sx(FIELD_ERROR)}>
@@ -619,20 +559,14 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
               </div>
               {isSignup && (
                 <div>
-                  <label style={sx("display: block")}>
-                    <span style={sx(LABEL)}>Confirm password</span>
-                    <input
+                  <AuthInput label="Confirm password"
                       ref={confirmRef}
                       id={confirmId}
                       className="authin"
                       type={showPassword ? "text" : "password"}
                       name="confirm"
-                      required
                       maxLength={128}
                       autoComplete="new-password"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
                       enterKeyHint="go"
                       placeholder="Type it again"
                       defaultValue={preview?.confirm}
@@ -640,7 +574,6 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                       aria-describedby={[confirmError ? confirmErrId : null, passwordNoteId].filter(Boolean).join(" ")}
                       onChange={onConfirm}
                     />
-                  </label>
                   {confirmError && (
                     <span id={confirmErrId} style={sx(FIELD_ERROR)}>
                       {confirmError}
@@ -653,22 +586,22 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
                 {/* Kept in the page, empty, so screen readers announce an error when one appears. */}
                 <div role="alert">
                   {error && (
-                    <p className="rise" style={sx("margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--c-a1402e); background: var(--c-fbedea); border: 1px solid var(--c-f2d3cc); border-radius: 10px; padding: 8px 12px")}>
+                    <p className="rise" style={sx("margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--c-a1402e); background: var(--c-fbedea); border: 1px solid var(--c-f2d3cc); border-radius: 8px; padding: 8px 12px")}>
                       {error}
                     </p>
                   )}
                 </div>
-                <button
+                <Btn
                   type="submit"
                   className="btn tap authbtn"
                   disabled={busy || waitLeft > 0}
                   style={sx(
-                    `width: 100%; border: 0; border-radius: 10px; background: var(--c-1d1c1a); color: var(--c-faf9f6); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 10px; opacity: ${waitLeft > 0 ? 0.6 : 1}`,
+                    `width: 100%; border: 0; border-radius: 8px; background: var(--c-1d1c1a); color: var(--c-faf9f6); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 10px; opacity: ${waitLeft > 0 ? 0.6 : 1}`,
                   )}
                 >
                   {busy && <Dots color="var(--c-faf9f6)" />}
                   {label}
-                </button>
+                </Btn>
               </div>
             </form>
             <p className="rise d5 authswitch" style={sx("margin: 22px 0 0; font-size: 13px; color: var(--c-6e6a64)")}>
@@ -683,24 +616,8 @@ export function AuthForm({ mode, demoAt, preview }: { mode: "login" | "signup"; 
             </p>
           </div>
         </section>
-        <section className="wide" style={sx("flex: 1 1 460px; background: var(--c-f4f2ee); border-left: 1px solid var(--c-e7e4de); display: flex; align-items: center; justify-content: center; padding: 48px")}>
-          <div className="rise d6" style={sx("width: 100%; max-width: 440px")}>
-            <AuthDemo at={demoAt} />
-            <div style={sx("margin-top: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--c-4a4743)")}>
-              <div className="rise d4" style={sx("display: flex; gap: 10px")}>
-                <span style={sx("font-weight: 500; color: var(--c-1d1c1a); width: 120px; flex: none")}>Cited or nothing</span>
-                Every quote is checked against your file.
-              </div>
-              <div className="rise d5" style={sx("display: flex; gap: 10px")}>
-                <span style={sx("font-weight: 500; color: var(--c-1d1c1a); width: 120px; flex: none")}>Private</span>
-                Your files are visible only to you.
-              </div>
-              <div className="rise d6" style={sx("display: flex; gap: 10px")}>
-                <span style={sx("font-weight: 500; color: var(--c-1d1c1a); width: 120px; flex: none")}>Latest version</span>
-                New uploads replace old ones.
-              </div>
-            </div>
-          </div>
+        <section className="wide aside">
+          <AuthDemo at={demoAt} />
         </section>
       </div>
     </main>

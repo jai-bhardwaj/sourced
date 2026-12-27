@@ -18,9 +18,9 @@ const rule = (sel: string) => {
 };
 
 describe("chat bubbles match the measured reference", () => {
-  it("draws the person's message and the answer as bubbles with the measured shape", () => {
+  it("draws the person's message and the answer as bubbles with the approved shape", () => {
     for (const sel of [".ubub", ".abub"]) {
-      expect(rule(sel)).toMatch(/border-radius: 26px/);
+      expect(rule(sel)).toMatch(/border-radius: 16px/);
       expect(rule(sel)).toMatch(/padding: 11px 16px/);
       expect(rule(sel)).toMatch(/line-height: 1\.5/);
     }

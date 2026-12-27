@@ -28,9 +28,8 @@ const BATCH_MIN = 3;
 const byName = (a: Folder, b: Folder) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
 const plainFolder = ({ id, name, color, createdAt }: Folder): Folder => ({ id, name, color, createdAt });
 
-// What this browser remembers between visits: which scope each answer used, and the first-run steps.
+// What this browser remembers between visits: which scope each answer used, and whether a first answer was checked.
 const KEY_SCOPES = "sourced.answerScopes";
-const KEY_OPENED = "sourced.openedSource";
 const KEY_VERIFIED = "sourced.firstVerified";
 const readJson = <T,>(key: string, fallback: T): T => {
   if (typeof window === "undefined") return fallback;
@@ -101,7 +100,6 @@ export default function Home() {
   const [stage, setStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [answerScopes, setAnswerScopes] = useState<Record<string, AnswerScope>>(() => readJson(KEY_SCOPES, {}));
-  const [openedSource, setOpenedSource] = useState<boolean>(() => readJson(KEY_OPENED, false));
   const [glowId, setGlowId] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
@@ -790,14 +788,6 @@ export default function Home() {
     if (!m || m.status !== "answered" || readJson(KEY_VERIFIED, false)) return;
     writeJson(KEY_VERIFIED, true);
     setGlowId(id);
-    setTimeout(() => toast("Your first sourced answer. Every quote in it matched the file word for word."), 500);
-  }
-
-  function sourceOpened() {
-    if (openedSource) return;
-    setOpenedSource(true);
-    writeJson(KEY_OPENED, true);
-    setTimeout(() => toast("That's the whole loop: upload, ask, check the source."), 600);
   }
 
   function signOut() {
@@ -958,11 +948,6 @@ export default function Home() {
         question={question}
         error={error}
         askWait={askWaitLeft}
-        steps={[
-          documents.length > 0,
-          chats.length > 0 || messages.some((m) => m.role === "assistant" && (m.status === "answered" || m.status === "partial")),
-          openedSource,
-        ]}
         confirmOpen={confirmOpen}
         confirmDialog={confirmDialog}
         toastView={toastView}
@@ -1001,7 +986,6 @@ export default function Home() {
         onDropFiles={(list) => void upload(Array.from(list))}
         onSignOut={signOut}
         onDeleteAccount={() => void deleteAccount()}
-        onSourceOpened={sourceOpened}
         onRevealed={revealed}
       />
     </>

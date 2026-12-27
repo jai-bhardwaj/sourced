@@ -1,0 +1,2 @@
+/* Tailwind's reset comes before Astryx, so it can't strip Astryx's component styles. */
+@layer theme, base, reset, astryx-base, astryx-theme, components, utilities;

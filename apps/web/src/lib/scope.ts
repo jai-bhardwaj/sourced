@@ -54,7 +54,7 @@ export function scopeItems(scope: Scope, documents: DocumentInfo[], folders: Fol
     scope: s,
     name,
     dot,
-    mark: sameScope(s, scope) ? "✓" : String(scopeInfo(s, documents, folders).n),
+    mark: sameScope(s, scope) ? "✓" : s.kind === "doc" ? "" : String(scopeInfo(s, documents, folders).n),
   });
   return [
     item({ kind: "all" }, "All documents", ALL_DOT),

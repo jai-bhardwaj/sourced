@@ -25,7 +25,7 @@ export function SlashMenu({
 }) {
   return (
     <div className={`slash${open ? " on" : ""}`} aria-hidden={!open} inert={!open}>
-      <div style={sx("padding: 6px 8px 4px; font-size: 11.5px; color: var(--c-6e6a64)")}>Commands</div>
+      <div style={sx("padding: 6px 8px 4px; font-size: 12px; color: var(--c-6e6a64)")}>Commands</div>
       <div id={SLASH_LIST_ID} role="listbox" aria-label="Commands">
         {commands.map((c, i) => (
           <div
@@ -53,7 +53,7 @@ export function SlashMenu({
         ))}
         {!commands.length && <div style={sx("padding: 8px; font-size: 13px; color: var(--c-6e6a64)")}>No command by that name. Keep typing to ask it as a question.</div>}
       </div>
-      <div style={sx("margin-top: 4px; padding: 7px 8px 4px; border-top: 1px solid var(--c-e7e4de); font-size: 11.5px; color: var(--c-6e6a64)")}>
+      <div style={sx("margin-top: 4px; padding: 7px 8px 4px; border-top: 1px solid var(--c-e7e4de); font-size: 12px; color: var(--c-6e6a64)")}>
         Commands write the question for you. Answers still come only from your documents.
       </div>
     </div>

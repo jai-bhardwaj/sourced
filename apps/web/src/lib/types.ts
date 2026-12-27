@@ -62,6 +62,16 @@ export interface Source {
   outdated: boolean;
 }
 
+/** One page of a document's current version (GET /api/documents/:id/pages/:page). */
+export interface PageText {
+  version: number;
+  page: number;
+  pages: number;
+  text: string;
+  /** The page is very long and only its start was sent. */
+  cut: boolean;
+}
+
 export type Status =
   | "answered"
   | "partial"

@@ -1,5 +1,6 @@
 "use client";
 
+import { Btn } from "./ax";
 import { BackIcon } from "./icons";
 
 /** The first letter of an email, for the account avatar. */
@@ -11,7 +12,7 @@ export const initialOf = (email: string) => (email.trim()[0] ?? "?").toUpperCase
  */
 export function AvatarButton({ email, open, onOpen }: { email: string; open: boolean; onOpen: (rect: DOMRect) => void }) {
   return (
-    <button
+    <Btn
       type="button"
       className={`btn avbtn${open ? " on" : ""}`}
       aria-haspopup="menu"
@@ -22,7 +23,7 @@ export function AvatarButton({ email, open, onOpen }: { email: string; open: boo
       <span className="av" aria-hidden>
         {initialOf(email)}
       </span>
-    </button>
+    </Btn>
   );
 }
 
@@ -53,9 +54,9 @@ export function PhoneHeader({
   return (
     <header className={`phead${back ? " hasback" : ""}${lined ? " lined" : ""}`}>
       {back && (
-        <button type="button" className="btn phback" onClick={onBack} aria-label={back} title={back}>
+        <Btn type="button" className="btn phback" onClick={onBack} aria-label={back} title={back}>
           <BackIcon />
-        </button>
+        </Btn>
       )}
       <h1 className={`ptitle ell${large ? " lg" : ""}`}>{title}</h1>
       <div className="phact">{children}</div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Btn } from "./ax";
 import { useEffect, useRef, useState } from "react";
 import { useSheetDrag } from "@/lib/sheet";
 import { sx } from "@/lib/sx";
@@ -172,7 +173,7 @@ export function HistoryMenu({
 
   return (
     <>
-      <button ref={dim} type="button" className={`popscrim${open ? " on" : ""}`} aria-label="Close history" tabIndex={-1} onClick={onClose} />
+      <Btn ref={dim} type="button" className={`popscrim${open ? " on" : ""}`} aria-label="Close history" tabIndex={-1} onClick={onClose} />
       <div
         ref={sheet}
         id="hist-pop"
@@ -186,16 +187,16 @@ export function HistoryMenu({
           role="dialog"
           aria-label="Chat history"
           style={sx(
-            "background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 14px; padding: 6px; box-shadow: var(--elev-2); display: flex; flex-direction: column",
+            "background: var(--c-ffffff); border: 1px solid var(--c-e7e4de); border-radius: 12px; padding: 6px; box-shadow: var(--elev-2); display: flex; flex-direction: column",
           )}
         >
           <span className="grab" aria-hidden data-sheet-handle="" />
-          <button type="button" className="btn mi" data-hnew onClick={onNewChat} style={sx("flex: none; color: var(--c-1d1c1a); font-weight: 500")}>
+          <Btn type="button" className="btn mi" data-hnew onClick={onNewChat} style={sx("flex: none; color: var(--c-1d1c1a); font-weight: 500")}>
             <span aria-hidden style={sx("width: 16px; display: inline-flex; justify-content: center; flex: none")}>
               <PlusIcon size={15} width={1.9} />
             </span>
             <span style={sx("flex: 1")}>New chat</span>
-          </button>
+          </Btn>
           {chats.length > 0 && (
             <div style={sx("flex: none; padding: 4px 3px 2px")}>
               <label style={sx("display: block")}>
@@ -206,13 +207,13 @@ export function HistoryMenu({
           )}
           <nav aria-label="Past chats" style={sx("flex: 1; min-height: 0; overflow-y: auto; padding: 0 0 4px")}>
             {groups.length === 0 && (
-              <p style={sx("margin: 14px 8px 0; font-size: 12.5px; line-height: 1.5; color: var(--c-6e6a64)")}>
+              <p style={sx("margin: 14px 8px 0; font-size: 13px; line-height: 1.5; color: var(--c-6e6a64)")}>
                 {chats.length ? `No chats match “${query.trim()}”.` : "No chats yet. Your questions and their sourced answers will be kept here."}
               </p>
             )}
             {groups.map((g) => (
               <div key={g.label}>
-                <div style={sx("padding: 12px 9px 5px; font-size: 11.5px; font-weight: 500; color: var(--c-6e6a64)")}>{g.label}</div>
+                <div style={sx("padding: 12px 9px 5px; font-size: 12px; font-weight: 500; color: var(--c-6e6a64)")}>{g.label}</div>
                 <div style={sx("display: flex; flex-direction: column; gap: 1px")}>
                   {g.items.map((c) => {
                     const active = c.id === activeId;
@@ -252,17 +253,17 @@ export function HistoryMenu({
                     }
                     return (
                       <div key={c.id} className={`crow${active ? " sel" : ""}${menuOpen ? " mopen" : ""}`} style={{ ["--i" as string]: Math.min(order.get(c.id) ?? 0, 8) }}>
-                        <button
+                        <Btn
                           type="button"
                           className="ell"
                           onClick={() => onOpen(c)}
                           aria-current={active ? "page" : undefined}
                           title={c.title}
-                          style={sx("flex: 1; height: 34px; border: 0; padding: 0 4px 0 9px; text-align: left; font-size: 13.5px; color: var(--c-1d1c1a)")}
+                          style={sx("flex: 1; height: 34px; border: 0; padding: 0 4px 0 9px; text-align: left; font-size: 14px; color: var(--c-1d1c1a)")}
                         >
                           {c.title}
-                        </button>
-                        <button
+                        </Btn>
+                        <Btn
                           type="button"
                           className="btn more tap"
                           onClick={(e) => {
@@ -274,11 +275,11 @@ export function HistoryMenu({
                           aria-haspopup="menu"
                           aria-expanded={menuOpen}
                           style={sx(
-                            "width: 28px; height: 28px; margin-right: 3px; flex: none; border: 0; background: transparent; border-radius: 7px; color: var(--c-4a4743); display: inline-flex; align-items: center; justify-content: center",
+                            "width: 28px; height: 28px; margin-right: 3px; flex: none; border: 0; background: transparent; border-radius: 8px; color: var(--c-4a4743); display: inline-flex; align-items: center; justify-content: center",
                           )}
                         >
                           <MoreIcon />
-                        </button>
+                        </Btn>
                       </div>
                     );
                   })}
@@ -286,7 +287,7 @@ export function HistoryMenu({
               </div>
             ))}
             {remaining > 0 && (
-              <button
+              <Btn
                 type="button"
                 className="btn"
                 disabled={loadingMore}
@@ -294,17 +295,17 @@ export function HistoryMenu({
                 style={sx("margin: 8px 6px 2px; width: calc(100% - 12px); height: 32px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 8px; font-size: 12px; color: var(--c-4a4743)")}
               >
                 {loadingMore ? "Loading…" : `Show ${Math.min(50, remaining)} more of ${matching.length + remaining}`}
-              </button>
+              </Btn>
             )}
           </nav>
-          <button
+          <Btn
             type="button"
             className="btn tap ponly"
             onClick={onClose}
-            style={sx("flex: none; margin-top: 8px; width: 100%; height: 44px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 10px; font-size: 14px; color: var(--c-4a4743)")}
+            style={sx("flex: none; margin-top: 8px; width: 100%; height: 44px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 8px; font-size: 14px; color: var(--c-4a4743)")}
           >
             Close
-          </button>
+          </Btn>
         </div>
       </div>
       <PopMenu

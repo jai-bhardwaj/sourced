@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { THEME_INIT } from "@/lib/theme-init";
+// Order matters: the layers first, then Astryx in its layers, then the app's own styles, which win.
+import "./layers.css";
+import "@astryxdesign/core/astryx.css";
+import "../theme/sourced.css";
 import "./globals.css";
+import "./astryx.css";
+import "./design.css";
 
 // Self-hosted by next/font, with size-adjusted fallbacks, so text doesn't jump when the font arrives.
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -25,7 +31,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-theme is set by THEME_INIT before React runs, so the server's html and the browser's differ on purpose.
-    <html lang="en" suppressHydrationWarning className={`h-full antialiased ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
+    <html lang="en" data-astryx-theme="sourced" suppressHydrationWarning className={`h-full antialiased ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
       <head>
         {/* A fixed string from lib/theme.ts (no user or model text): picks light or dark before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />

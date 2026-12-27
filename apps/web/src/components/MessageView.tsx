@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Btn } from "./ax";
+import { useEffect, useRef, useState } from "react";
 import { pagesLabel, partUnit } from "@/lib/api";
 import { useReveal } from "@/lib/motion";
 import { ALL_DOT, dotStyle, FILE_DOT, MONO, sx } from "@/lib/sx";
@@ -21,17 +22,6 @@ export interface AnswerScope {
 export const scopeDot = (s: { kind: "all" | "folder" | "doc"; color?: string }) =>
   s.kind === "doc" ? FILE_DOT : s.kind === "folder" && s.color ? dotStyle(s.color) : ALL_DOT;
 
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** Splits the passage so each verified quote can be marked. Whitespace may differ between quote and passage. */
-function markQuotes(excerpt: string, quotes: string[]) {
-  const patterns = quotes
-    .map((q) => q.trim().split(/\s+/).filter(Boolean).map(escapeRegExp).join("\\s+"))
-    .filter(Boolean);
-  if (!patterns.length) return [excerpt];
-  return excerpt.split(new RegExp(`(${patterns.join("|")})`, "gi"));
-}
-
 /** "page 2" for a PDF, "slide 4" for a deck, "sheet 1" for a workbook; nothing for types without fixed pages. */
 export const where = (s: Source) => {
   const unit = partUnit(s.documentName);
@@ -41,113 +31,75 @@ export const where = (s: Source) => {
 function SourceChip({ s, open, onClick }: { s: Source; open: boolean; onClick: () => void }) {
   const w = where(s);
   return (
-    <button
+    <Btn
       type="button"
       className="btn chip t13"
       onClick={onClick}
       aria-pressed={open}
       aria-label={`Show source ${s.n}: ${s.documentName}${w ? `, ${w}` : ""}`}
       style={sx(
-        "max-width: min(100%, 300px); white-space: nowrap; height: 30px; display: inline-flex; align-items: center; gap: 7px; border-radius: 99px; padding: 0 12px; font-size: 12.5px; color: var(--c-1d1c1a)",
+        "max-width: min(100%, 300px); white-space: nowrap; height: 30px; display: inline-flex; align-items: center; gap: 7px; border-radius: 99px; padding: 0 12px; font-size: 13px; color: var(--c-1d1c1a)",
       )}
-      title={`${s.documentName}${w ? ` · ${w}` : ""}`}
+      title={`${s.documentName}${w ? `, ${w}` : ""}`}
     >
       <span style={{ font: `500 10.5px ${MONO}`, color: "var(--c-6e6a64)", flexShrink: 0 }}>{s.n}</span>
       <span className="srcname">{s.documentName}</span>
-      {w && <span style={sx("color: var(--c-6e6a64); flex-shrink: 0")}>· {w}</span>}
-    </button>
+      {w && <span style={sx("color: var(--c-6e6a64); flex-shrink: 0")}>{w}</span>}
+    </Btn>
   );
 }
+
+/** A quoted table row ("Business | INR 1,45,000 | 25") reads as cells, not as pipes. */
+const quoteText = (q: string) =>
+  q.includes(" | ")
+    ? q.split(" | ").map((c, i) => (
+        <span key={i} className="qcell">
+          {c}
+        </span>
+      ))
+    : q;
 
 /**
- * The source card the viewer shows: number, file, page and version, whether it is an exact match or
- * only the closest passage, any newer-version note, and the passage with the quoted words marked.
+ * The evidence under an answer: every quote it rests on, in the file's own words, grouped by the page
+ * it came from. A row opens that page at that quote. More than three pages collapse to the first three.
  */
-export function SourceDetail({ s }: { s: Source }) {
-  const w = where(s);
-  const parts = markQuotes(s.excerpt, s.quotes);
-  const cited = s.kind === "cited";
-  return (
-    <div
-      style={sx(
-        "border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 14px; padding: 14px 16px; box-shadow: var(--elev-1)",
-      )}
-    >
-      <div className="t13" style={sx("display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--c-6e6a64); min-width: 0")}>
-        <span style={{ ...sx("background: var(--c-17695a); color: var(--on); border-radius: 5px; padding: 1px 6px; flex: none"), font: `500 10.5px ${MONO}` }}>{s.n}</span>
-        <span className="ell" title={s.documentName} style={sx("font-weight: 500; color: var(--c-1d1c1a)")}>
-          {s.documentName}
-        </span>
-      </div>
-      <div className="t13" style={sx("margin-top: 4px; font-size: 12px; color: var(--c-6e6a64)")}>
-        {w ? `${w} · ` : ""}version {s.version}
-      </div>
-      {cited ? (
-        <div
-          style={sx(
-            "margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: var(--accent-text); background: var(--c-eaf3ef); border-radius: 6px; padding: 2px 8px",
-          )}
-        >
-          <CheckIcon size={10} />
-          Exact match in the file
-        </div>
-      ) : (
-        <div style={sx("margin-top: 10px; display: inline-flex; font-size: 11px; font-weight: 500; color: var(--c-6e6a64); background: var(--c-f4f2ee); border-radius: 6px; padding: 2px 8px")}>
-          Closest passage, not an answer
-        </div>
-      )}
-      {s.outdated && s.currentVersion && (
-        <p className="t13" style={sx("margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--c-8a5a0b); background: var(--c-fbf3e2); border: 1px solid var(--c-f1dfb8); border-radius: 8px; padding: 6px 10px")}>
-          This quote is from version {s.version}. The file is now version {s.currentVersion}, so ask again for a current answer.
-        </p>
-      )}
-      <p
-        className="t15"
-        style={{
-          ...sx("margin: 10px 0 0; font-size: 13px; line-height: 1.65; color: var(--c-4a4743); white-space: pre-wrap; border-left: 2px solid var(--c-17695a); padding-left: 12px"),
-          borderLeftColor: cited ? "var(--c-17695a)" : "var(--c-d9d5cd)",
-        }}
-      >
-        {parts.map((part, i) =>
-          i % 2 === 1 ? (
-            <mark key={i} className="qmark" style={sx("background: var(--c-fbebc3); color: var(--c-1d1c1a); border-radius: 3px; padding: 1px 2px")}>
-              {part}
-            </mark>
-          ) : (
-            <Fragment key={i}>{part}</Fragment>
-          ),
-        )}
-      </p>
-    </div>
-  );
-}
-
-/** Up to four sources show as chips; more collapse to the first three and a "Show all N sources" button. */
-function SourceChips({ sources, open, onOpenSource }: { sources: Source[]; open: number; onOpenSource: (n: number) => void }) {
+function Evidence({ sources, open, openQuote, onOpenSource }: { sources: Source[]; open: number; openQuote: number; onOpenSource: (n: number, quote?: number) => void }) {
   const [all, setAll] = useState(false);
-  // A source opened from the answer text shows its chip; the chip stays after the source is
-  // closed, so pressing it to close doesn't remove the button that has focus.
-  const [extra, setExtra] = useState<number | null>(null);
-  if (open > 0 && open !== extra && sources.findIndex((s) => s.n === open) >= 3) setExtra(open);
-  const many = sources.length > 4;
-  const shown = many && !all ? sources.filter((s, i) => i < 3 || s.n === open || s.n === extra) : sources;
+  const shown = all || sources.length <= 3 ? sources : sources.filter((s, i) => i < 3 || s.n === open);
   return (
-    <>
-      {shown.map((s) => (
-        <SourceChip key={s.n} s={s} open={open === s.n} onClick={() => onOpenSource(s.n)} />
-      ))}
-      {many && (
-        <button
-          type="button"
-          className="btn chip dashed t13"
-          aria-expanded={all}
-          onClick={() => setAll(!all)}
-          style={sx("height: 30px; display: inline-flex; align-items: center; border-radius: 99px; padding: 0 12px; font-size: 12.5px; font-weight: 500; color: var(--c-1d1c1a)")}
-        >
-          {all ? "Show fewer" : `Show all ${sources.length} sources`}
-        </button>
+    <div className="evid">
+      {shown.map((s) => {
+        const w = where(s);
+        return (
+          <div key={s.n} className={`evsrc${open === s.n ? " on" : ""}`}>
+            <div className="evhead">
+              <span className="evn">{s.n}</span>
+              <span className="ell evname" title={s.documentName}>
+                {s.documentName}
+              </span>
+              {w && <span className="evpage">{w}</span>}
+            </div>
+            {s.quotes.map((q, i) => (
+              <Btn
+                key={q}
+                type="button"
+                className="btn evq"
+                aria-pressed={open === s.n && openQuote === i}
+                aria-label={`Open ${s.documentName}${w ? `, ${w}` : ""}, at the quote: ${q}`}
+                onClick={() => onOpenSource(s.n, i)}
+              >
+                <mark>{quoteText(q)}</mark>
+              </Btn>
+            ))}
+          </div>
+        );
+      })}
+      {shown.length < sources.length && (
+        <Btn type="button" className="btn evmore" onClick={() => setAll(true)}>
+          Show all {sources.length} sources
+        </Btn>
       )}
-    </>
+    </div>
   );
 }
 
@@ -223,17 +175,17 @@ function MsgActions({ message, onAskAgain }: { message: Message; onAskAgain?: ()
   return (
     <div className={`msgact${menu ? " open" : ""}`}>
       <div className="msgpill">
-        <button type="button" className="btn mact" onClick={() => copy(plainAnswer(message.content))} aria-label={copied ? "Copied" : "Copy answer"} title={copied ? "Copied" : "Copy answer"}>
+        <Btn type="button" className="btn mact" onClick={() => copy(plainAnswer(message.content))} aria-label={copied ? "Copied" : "Copy answer"} title={copied ? "Copied" : "Copy answer"}>
           {copied ? <CheckIcon size={14} /> : <CopyIcon />}
-        </button>
+        </Btn>
         {onAskAgain && (
-          <button type="button" className="btn mact" onClick={onAskAgain} aria-label="Ask again" title="Ask again">
+          <Btn type="button" className="btn mact" onClick={onAskAgain} aria-label="Ask again" title="Ask again">
             <RetryIcon />
-          </button>
+          </Btn>
         )}
-        <button type="button" className="btn mact" aria-label="More actions for this answer" aria-haspopup="menu" aria-expanded={!!menu} onClick={(e) => openMenu(e.currentTarget)}>
+        <Btn type="button" className="btn mact" aria-label="More actions for this answer" aria-haspopup="menu" aria-expanded={!!menu} onClick={(e) => openMenu(e.currentTarget)}>
           <MoreIcon />
-        </button>
+        </Btn>
       </div>
       <time className="msgtime" dateTime={message.createdAt} title={when.full} suppressHydrationWarning>
         {when.label}
@@ -269,13 +221,20 @@ export function ScopeDivider({ text, dot }: { text: string; dot: React.CSSProper
 }
 
 /** The line before an answer arrives: the logo loader and a shimmering stage. */
-export function Thinking({ text }: { text: string }) {
+export function Thinking({ stages, at }: { stages: string[]; at: number }) {
   return (
-    <div className="msgin" role="status" aria-live="polite" style={sx("display: flex; align-items: center; gap: 10px")}>
-      <LogoLoader size={16} />
-      <span className="shim t13" style={sx("font-size: 13.5px")}>
-        {text}
+    <div className="think msgin">
+      <span className="srOnly" role="status">
+        {stages[at]}
       </span>
+      <ol aria-hidden>
+        {stages.map((s, i) => (
+          <li key={s} className={i < at ? "done" : i === at ? "now" : undefined}>
+            <span className="tmark">{i < at ? <CheckIcon size={12} /> : i === at ? <LogoLoader size={16} /> : null}</span>
+            {s}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -287,17 +246,20 @@ interface Props {
   scope?: AnswerScope;
   /** The number of this answer's source the viewer shows, 0 for none. */
   open: number;
-  onOpenSource: (n: number) => void;
+  openQuote: number;
+  onOpenSource: (n: number, quote?: number) => void;
   /** Plays the seal's glow (the first verified answer). */
   glow?: boolean;
   onAskAgain?: () => void;
+  /** "Not in your documents": offers to add the file that has it. */
+  onUpload?: () => void;
   onRevealed?: () => void;
   /** The newest answer in the chat: on touch screens only its actions show. */
   latest?: boolean;
 }
 
 /** One assistant message: a sourced answer, or a short "not found / declined" line with any closest passages. */
-export function MessageView({ message, fresh = false, scope, open, onOpenSource, glow, onAskAgain, onRevealed, latest = false }: Props) {
+export function MessageView({ message, fresh = false, scope, open, openQuote, onOpenSource, glow, onAskAgain, onUpload, onRevealed, latest = false }: Props) {
   const reveal = useReveal(message.content, fresh && message.role === "assistant");
   const revealedRef = useRef(false);
   // The thread (AppView) keeps the newest text in view while the person is at the bottom; nothing
@@ -325,9 +287,14 @@ export function MessageView({ message, fresh = false, scope, open, onOpenSource,
         <div className="arow">
           <div className="abub">
             <div style={sx("display: flex; gap: 10px; align-items: flex-start; color: var(--c-4a4743)")}>
-              <span style={{ ...sx("width: 7px; height: 7px; border-radius: 9px; background: var(--c-b8b2a8); margin-top: 8px; flex: none"), background: (message.status && NONE_DOT[message.status]) || "var(--c-b8b2a8)" }} />
+              <span style={{ ...sx("width: 7px; height: 7px; border-radius: 8px; background: var(--c-b8b2a8); margin-top: 8px; flex: none"), background: (message.status && NONE_DOT[message.status]) || "var(--c-b8b2a8)" }} />
               <p style={sx("margin: 0; white-space: pre-wrap")}>{message.content}</p>
             </div>
+            {reveal.done && onUpload && (
+              <Btn type="button" className="btn nadd" onClick={onUpload}>
+                Upload a file that covers it
+              </Btn>
+            )}
             {related.length > 0 && (
               <div style={sx("margin: 12px 0 0 17px")}>
                 <div style={sx("display: flex; flex-wrap: wrap; align-items: center; gap: 8px")}>
@@ -352,11 +319,10 @@ export function MessageView({ message, fresh = false, scope, open, onOpenSource,
   const partial = message.status === "partial";
   return (
     <div className={shell}>
-      {scope && (
+      {scope && scope.phrase !== "all documents" && (
         <div className="ctxchip t13">
           <span style={scopeDot(scope)} />
           <span>Answered from {scope.phrase}</span>
-          <span style={sx("color: var(--c-6e6a64)")}>· {scope.count}</span>
         </div>
       )}
       <div className="arow">
@@ -365,42 +331,34 @@ export function MessageView({ message, fresh = false, scope, open, onOpenSource,
             <div
               className="t13"
               style={sx(
-                "margin-bottom: 10px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--c-8a5a0b); background: var(--c-fbf3e2); border: 1px solid var(--c-f1dfb8); border-radius: 10px; padding: 7px 8px 7px 12px",
+                "margin-bottom: 10px; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--c-8a5a0b); background: var(--c-fbf3e2); border: 1px solid var(--c-f1dfb8); border-radius: 8px; padding: 7px 8px 7px 12px",
               )}
             >
               From version {outdated.version}. This document is now version {outdated.currentVersion}.
               {onAskAgain && (
-                <button
+                <Btn
                   type="button"
                   className="btn"
                   onClick={onAskAgain}
-                  style={sx("margin-left: auto; height: 26px; flex: none; border: 1px solid var(--c-e9d3a3); background: var(--c-ffffff); border-radius: 7px; padding: 0 10px; font-size: 12px; color: var(--c-1d1c1a)")}
+                  style={sx("margin-left: auto; height: 26px; flex: none; border: 1px solid var(--c-e9d3a3); background: var(--c-ffffff); border-radius: 8px; padding: 0 10px; font-size: 12px; color: var(--c-1d1c1a)")}
                 >
                   Ask again
-                </button>
+                </Btn>
               )}
             </div>
           )}
-          <AnswerText text={reveal.text} open={open} onCite={onOpenSource} caret={!reveal.done} sources={cited} />
+          <AnswerText text={reveal.text} open={open} onCite={(n) => onOpenSource(n)} caret={!reveal.done} sources={cited} />
           {reveal.done && (
-            <div className={enter} style={sx("margin-top: 12px")}>
-              {/* A fresh answer's badge and source chips come in one after another, left to right. */}
-              <div className={fresh ? "stgl chipsin" : undefined} style={sx("display: flex; flex-wrap: wrap; align-items: center; gap: 8px")}>
-                <span
-                  className={glow ? "glow t13" : "t13"}
-                  style={sx(
-                    partial
-                      ? "display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--c-8a5a0b); margin-right: 4px; padding: 3px 10px 3px 6px; border: 1px solid var(--c-f1dfb8); background: var(--c-fbf3e2); border-radius: 99px"
-                      : "display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--accent-text); margin-right: 4px; padding: 3px 10px 3px 6px; border: 1px solid var(--c-bfd9cf); background: var(--c-eaf3ef); border-radius: 99px",
-                  )}
-                >
-                  <CheckIcon />
-                  {partial
-                    ? `Partial · your documents cover part of this · ${quotes} quote${quotes === 1 ? "" : "s"} matched`
-                    : `Sourced · ${quotes} quote${quotes === 1 ? "" : "s"} matched word for word`}
-                </span>
-                <SourceChips sources={cited} open={open} onOpenSource={onOpenSource} />
+            <div className={enter} style={sx("margin-top: 18px")}>
+              <div className={`evtop${partial ? " partial" : ""}${glow ? " glow" : ""}`}>
+                <CheckIcon />
+                {partial
+                  ? `Covers part of your question. ${quotes === 1 ? "Its quote matches" : `${quotes === 2 ? "Both" : `All ${quotes}`} quotes match`} the file word for word.`
+                  : quotes === 1
+                    ? "This quote matches the file word for word."
+                    : `${quotes === 2 ? "Both" : `All ${quotes}`} quotes match ${cited.length === 1 ? "the file" : "their files"} word for word.`}
               </div>
+              <Evidence sources={cited} open={open} openQuote={openQuote} onOpenSource={onOpenSource} />
             </div>
           )}
         </div>

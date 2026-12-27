@@ -1,5 +1,7 @@
 "use client";
 
+import { Btn } from "./ax";
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { createContext, Fragment, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { pagesLabel, partUnit } from "@/lib/api";
@@ -150,7 +152,7 @@ function CiteBadge({ ns, open, onCite }: { ns: number[]; open: number; onCite: (
   const label = ns.length <= 2 ? ns.join(", ") : `${ns[0]} +${ns.length - 1}`;
   const on = ns.includes(open);
   return (
-    <button
+    <Btn
       type="button"
       className={on ? "cite hit on" : "cite hit"}
       onClick={() => onCite(on ? open : ns[0])}
@@ -162,7 +164,7 @@ function CiteBadge({ ns, open, onCite }: { ns: number[]; open: number; onCite: (
       aria-pressed={on}
     >
       {label}
-    </button>
+    </Btn>
   );
 }
 
@@ -178,6 +180,8 @@ function Inline({ text, open, onCite }: { text: string; open: number; onCite: (n
     if (part && CITE_RUN.test(part.trim()) && /\[\d+\]/.test(part)) {
       const ns = [...new Set([...part.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])))].filter((n) => !seen.has(n));
       for (const n of ns) seen.add(n);
+      // A dropped citation takes the space before it along, so its full stop closes up to the word.
+      if (!ns.length && parts.length) parts[parts.length - 1] = parts[parts.length - 1].trimEnd() + (/\s$/.test(part) ? " " : "");
       parts.push(ns.length ? part : "");
       groups.push(ns.length ? ns : null);
       continue;
@@ -262,7 +266,7 @@ function CitePreview({ at, sources }: { at: { ns: number[]; rect: DOMRect } | nu
             <div className="citepop-head">
               <span className="citepop-n">{s.n}</span>
               <span className="ell">{s.documentName}</span>
-              {partUnit(s.documentName) ? <span className="citepop-page">· {pagesLabel(s, partUnit(s.documentName)!)}</span> : null}
+              {partUnit(s.documentName) ? <span className="citepop-page">{pagesLabel(s, partUnit(s.documentName)!)}</span> : null}
             </div>
             {q && <p className="citepop-q">“{q.length > 160 ? `${q.slice(0, 157)}…` : q}”</p>}
           </div>
@@ -280,7 +284,7 @@ function CodeBlock({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="md-pre">
-      <button
+      <Btn
         type="button"
         className="btn md-copy"
         onClick={() => {
@@ -291,7 +295,7 @@ function CodeBlock({ text }: { text: string }) {
         }}
       >
         {copied ? "Copied" : "Copy"}
-      </button>
+      </Btn>
       <pre style={{ margin: 0, overflowX: "auto", font: `12.5px/1.6 ${MONO}` }}>
         <code>{text}</code>
       </pre>
@@ -334,30 +338,30 @@ function BlockView({ b, open, onCite, caret }: { b: Block; open: number; onCite:
       const align = (c: number): Align => b.align[c] && b.align[c] !== "left" ? b.align[c] : numeric[c] ? "right" : "left";
       return (
         <div className="md-table" role="region" aria-label="Table" tabIndex={0}>
-          <table>
+          <Table>
             {b.head && (
-              <thead>
-                <tr>
+              <TableHeader>
+                <TableRow>
                   {Array.from({ length: cols }, (_, c) => (
-                    <th key={c} style={{ textAlign: align(c) }}>
+                    <TableHeaderCell key={c} style={{ textAlign: align(c) }}>
                       <Inline text={b.head![c] ?? ""} open={open} onCite={onCite} />
-                    </th>
+                    </TableHeaderCell>
                   ))}
-                </tr>
-              </thead>
+                </TableRow>
+              </TableHeader>
             )}
-            <tbody>
+            <TableBody>
               {b.rows.map((r, ri) => (
-                <tr key={ri}>
+                <TableRow key={ri}>
                   {Array.from({ length: cols }, (_, c) => (
-                    <td key={c} style={{ textAlign: align(c) }} className={numeric[c] ? "num" : (r[c] ?? "").length <= 16 ? "nw" : undefined}>
+                    <TableCell key={c} style={{ textAlign: align(c) }} className={numeric[c] ? "num" : (r[c] ?? "").length <= 16 ? "nw" : undefined}>
                       <Inline text={numeric[c] ? r[c] ?? "" : keepHyphens(r[c] ?? "")} open={open} onCite={onCite} />
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       );
     }

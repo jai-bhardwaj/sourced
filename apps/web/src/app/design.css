@@ -1,0 +1,247 @@
+
+/* A new chat: figure, question box and starter questions read as one block in the middle. */
+.tarea { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.tarea.fresh { flex: 1 1 0; }
+.tarea.fresh .thread { display: flex; flex-direction: column; }
+.tarea.fresh .hello { margin-top: auto; }
+.tarea.fresh .tbody { padding: 0 !important; margin: 0 !important; }
+.tarea.fresh + .cmp { flex: 0.72 0 auto; padding-top: 28px; }
+.hello { text-align: center; padding: 0 16px; }
+.hfig {
+  width: 300px;
+  margin: -28px auto -22px;
+  --hairline-plate: var(--c-faf9f6);
+  --hairline-hi: var(--c-1d1c1a);
+  --hairline-edge: var(--c-6e6a64);
+  --hairline-mid: var(--c-b8b2a8);
+  --hairline-lo: var(--c-d9d5cd);
+  --hairline-stroke: 1.1;
+}
+.hello h2 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 52px; line-height: 1.04; letter-spacing: -0.012em; text-wrap: balance; }
+.hello p { margin: 12px auto 0; max-width: 460px; font-size: 15px; line-height: 1.55; color: var(--c-6e6a64); text-wrap: balance; }
+
+/* Starter questions, each with the file that answers it. */
+.qlist { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.qrow { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 8px; border: 0; border-top: 1px solid var(--c-e7e4de); border-radius: 0; background: transparent; text-align: left; color: var(--c-1d1c1a); transition: background-color var(--dur-fast) var(--ease-out); }
+.qrow:nth-child(-n + 2) { border-top-color: transparent; }
+.qtext { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.35; }
+.qfrom { font-size: 13px; color: var(--c-6e6a64); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qrow:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; }
+@media (hover: hover) { .qrow:not(:disabled):hover { background: var(--c-efece6); } }
+.qrow:focus-visible, .evq:focus-visible, .svback:focus-visible, .evmore:focus-visible { outline: 2px solid var(--c-17695a); outline-offset: 2px; }
+
+.chattitle { margin: 0; padding-left: 10px; font-size: 14px; font-weight: 600; min-width: 0; }
+
+/* The answer: its text a step larger than the interface, then the quotes it rests on. */
+.abub .md { font-size: 16px; line-height: 1.6; }
+.arow { max-width: 100%; width: 100%; }
+.evtop { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--accent-text); }
+.evtop svg { flex: none; }
+.evtop.partial { color: var(--c-8a5a0b); }
+.evid { margin-top: 10px; border-top: 1px solid var(--c-e7e4de); }
+.evsrc { position: relative; padding: 12px 0 10px 32px; border-bottom: 1px solid var(--c-e7e4de); }
+.evhead { display: flex; align-items: baseline; gap: 8px; font-size: 13px; min-width: 0; }
+.evn { position: absolute; left: 0; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; background: var(--c-eaf3ef); color: var(--accent-text); font: 500 11px/20px var(--font-mono); text-align: center; }
+.evsrc.on .evn { background: var(--c-17695a); color: var(--on); }
+.evname { font-weight: 500; color: var(--c-1d1c1a); }
+.evpage { flex: none; margin-left: auto; color: var(--c-6e6a64); font-variant-numeric: tabular-nums; }
+.evq { display: block; width: 100%; padding: 6px 8px; margin: 2px 0 0 -8px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: 14px; line-height: 1.6; color: var(--c-1d1c1a); white-space: normal; transition: background-color var(--dur-fast) var(--ease-out); }
+.evq mark { background: var(--c-fbebc3); color: inherit; border-radius: 3px; padding: 2px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.evq[aria-pressed="true"] { background: var(--c-efece6); }
+@media (hover: hover) { .evq:hover { background: var(--c-efece6); } }
+.qcell + .qcell { margin-left: 1.25em; }
+.evmore { margin-top: 8px; height: 32px; border: 0; background: transparent; padding: 0; font-size: 13px; color: var(--accent-text); }
+
+/* The source: the file's own page, with a rule beside the quote that is open. */
+.svbar { min-height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 18px; border-bottom: 1px solid var(--c-e7e4de); }
+.svname { flex: 1; min-width: 0; }
+.svname h2 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.svname span { font-size: 12px; color: var(--c-6e6a64); }
+.svpages { display: flex; align-items: center; font-size: 13px; color: var(--c-6e6a64); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.svpages .prev svg { transform: rotate(90deg); }
+.svpages .next svg { transform: rotate(-90deg); }
+.svpages .btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.35; }
+.svbody { background: var(--c-efece6); padding: 16px !important; }
+.paper { background: var(--c-ffffff); border-radius: 4px; box-shadow: var(--elev-1); padding: 36px 24px 20px; min-height: 100%; display: flex; flex-direction: column; font-size: 14px; line-height: 1.7; color: var(--c-4a4743); }
+.paper h3 { margin: 22px 0 6px; font-family: var(--font-serif); font-weight: 400; font-size: 22px; line-height: 1.2; color: var(--c-1d1c1a); }
+.paper h3:first-child { margin-top: 0; }
+.paper p { position: relative; margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.paper p.on::before { content: ""; position: absolute; left: -16px; top: 4px; bottom: 4px; width: 3px; border-radius: 3px; background: var(--c-17695a); }
+.pmark { background: transparent; color: inherit; box-shadow: inset 0 -2px 0 var(--c-fbebc3); }
+.pmark.on { background: var(--c-fbebc3); color: var(--c-1d1c1a); border-radius: 3px; padding: 2px 3px; margin: 0 -3px; box-shadow: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ptable { margin: 4px 0 16px; overflow-x: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ptable tr.quoted td { background: color-mix(in srgb, var(--c-fbebc3) 45%, transparent); }
+.ptable tr.quoted.on td { background: var(--c-fbebc3); color: var(--c-1d1c1a); }
+.pfoot { margin-top: auto; padding-top: 20px; text-align: center; font-size: 12px; color: var(--c-6e6a64); font-variant-numeric: tabular-nums; }
+.svfoot { flex: none; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 18px; border-top: 1px solid var(--c-e7e4de); font-size: 13px; color: var(--c-4a4743); }
+.svback { height: 32px; padding: 0 12px; border: 1px solid var(--c-e7e4de); border-radius: 8px; background: var(--c-ffffff); font-size: 13px; color: var(--c-1d1c1a); }
+.svold { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; color: var(--c-8a5a0b); background: var(--c-fbf3e2); }
+
+@media (max-width: 767px) {
+  .cempty .hello { padding: 0; }
+  .hfig { width: 230px; margin: -20px auto -14px; }
+  .hello h2 { font-size: 36px; }
+  .cempty { max-width: none; }
+  .cempty .qlist { width: 100%; grid-template-columns: minmax(0, 1fr); }
+  .qrow:nth-child(2) { border-top-color: var(--c-e7e4de); }
+  .paper { padding: 28px 24px 16px; min-height: 0; }
+  .evq { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qrow, .evq { transition: none; }
+}
+
+/* From 1200 px the source is wide enough to read as a page. */
+@media (min-width: 1200px) {
+  .sv.open { width: 450px; }
+  .svpanel { width: 440px; }
+}
+.ptable table { width: 100%; }
+.ptable :is(th, td) { padding-inline: 5px !important; line-height: 1.4; font-size: 13px; white-space: normal; }
+.ptable :is(th, td):nth-child(2) { white-space: nowrap; }
+.qrow:active, .evq:active { background: var(--c-e7e4de); }
+/* A short window keeps the question, not the figure. */
+@media (max-height: 720px) { .hfig { display: none; } }
+
+
+/* One calm column of files: name on one line, everything else on hover, in the menu or in the tooltip. */
+.rowcard { position: relative; align-items: center; min-height: 34px; padding: 6px 8px; }
+.rowcard:has(.hintb, .sgbtn, .bar) { align-items: flex-start; }
+.rowname { font-weight: 400; line-height: 20px; }
+.count { font-size: 12px; font-variant-numeric: tabular-nums; }
+.hdbtn { border-color: transparent; background: transparent; color: var(--c-6e6a64); font-weight: 400; }
+@media (hover: hover) and (min-width: 768px) {
+  .rowcard > .more { position: absolute; right: 6px; top: 4px; opacity: 0; }
+  .rowcard:is(:hover, :focus-within) > .more, .rowcard > .more[aria-expanded="true"] { opacity: 1; background: var(--c-efece6); }
+  .rowcard:hover { background: var(--c-efece6); }
+  .hdbtn:hover { background: var(--c-efece6); color: var(--c-1d1c1a); }
+}
+@media (max-width: 767px) { .rowname { font-weight: 500; } }
+
+/* The source has room to be read, and more of it on a big screen. */
+@media (min-width: 1200px) {
+  .sv.open { width: clamp(450px, 32vw, 640px); }
+  .svpanel { width: calc(clamp(450px, 32vw, 640px) - 10px); }
+}
+@media (min-width: 1700px) { .paper { padding: 56px 48px 24px; font-size: 16px; } .paper h3 { font-size: 26px; } .paper p.on::before { left: -24px; } }
+
+/* The answer. Citation numbers are meant to be pressed, so they look it. */
+.cite { min-width: 18px; height: 18px; font-size: 12px; font-weight: 500; border-radius: 6px; background: var(--c-eaf3ef); color: var(--accent-text); top: -0.2em; }
+.cite.on { background: var(--c-17695a); color: var(--on); }
+@media (hover: hover) { .cite:hover { background: var(--c-cfe3da); } .cite.on:hover { background: var(--c-17695a); } }
+.abub { padding-inline: 0; }
+.msgact { margin-left: -6px; }
+.msgpill { border: 0; background: transparent; box-shadow: none; }
+.mact, .msgtime { color: var(--c-6e6a64); }
+.ctxchip { margin: 0; padding: 0; background: transparent; color: var(--c-6e6a64); }
+.ctxchip::before { content: none; }
+.evq { transition: background-color var(--dur-fast) var(--ease-out); }
+.nadd { display: inline-flex; align-items: center; height: 36px; margin: 14px 0 4px 17px; padding: 0 14px; border: 1px solid var(--c-e7e4de); border-radius: 8px; background: var(--c-ffffff); font-size: 14px; color: var(--c-1d1c1a); }
+
+/* While it works: the three real stages, ticked as they pass. */
+.think ol { margin: 0; padding: 8px 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--c-6e6a64); }
+.think li { display: flex; align-items: center; gap: 10px; transition: color var(--dur-fast) var(--ease-out); }
+.think li.now { color: var(--c-1d1c1a); }
+.think li.done { color: var(--accent-text); }
+.tmark { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.think li:not(.now, .done) .tmark::before { content: ""; width: 5px; height: 5px; border-radius: 99px; background: var(--c-d9d5cd); }
+
+/* First visit. */
+.firstacts { flex: 0.72 0 auto; padding-top: 28px; text-align: center; }
+.firstacts div { display: flex; justify-content: center; gap: 10px; }
+.firstacts p { margin: 16px 0 0; font-size: 13px; color: var(--c-6e6a64); }
+.pri, .sec { height: 44px; padding: 0 20px; border-radius: 8px; font-size: 14px; font-weight: 500; border: 1px solid var(--c-1d1c1a); background: var(--c-1d1c1a); color: var(--c-faf9f6); }
+.sec { border-color: var(--c-e7e4de); background: var(--c-ffffff); color: var(--c-1d1c1a); }
+.cmp[hidden] { display: none; }
+.climit { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--c-6e6a64); }
+
+/* Settings: sections on one surface, not cards in a card. */
+.setcard { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.setbody { gap: 0; padding-top: 0; }
+.setbody > section { padding: 20px 0; border-top: 1px solid var(--c-e7e4de); }
+.setbody > section:first-child { border-top: 0; padding-top: 8px; }
+.seth { margin: 0 0 12px; font-size: 14px; color: var(--c-1d1c1a); }
+.setnote { margin-inline: 0; }
+.dangerbtn { width: auto; height: 36px; padding: 0 14px; font-size: 13px; font-weight: 500; background: transparent; }
+.pop.hist .crow.sel { box-shadow: none; }
+
+/* Sign in: the form beside the page an answer comes from. */
+.aside { flex: 1.15 1 500px; min-width: 0; height: 100dvh; min-height: 620px; overflow: hidden; background: var(--c-efece6); }
+.ademo { height: 100%; display: flex; flex-direction: column; padding: 11vh clamp(40px, 6vw, 96px) 0; max-width: 820px; margin: 0 auto; }
+.aqa { flex: none; min-height: 132px; }
+.aq { margin: 0; font-size: 14px; color: var(--c-6e6a64); opacity: 0; transition: opacity var(--dur-panel) var(--ease-out); }
+.aq.on { opacity: 1; }
+.aa { margin: 8px 0 0; min-height: 60px; font-family: var(--font-serif); font-size: 28px; line-height: 1.2; color: var(--c-1d1c1a); }
+.aa .cite { font-family: var(--font-sans); margin-left: 6px; top: -0.35em; }
+.asheet { flex: 1; min-height: 0; }
+.asname { margin: 0 0 10px; font-size: 13px; color: var(--c-6e6a64); }
+.asheet .paper { min-height: 100%; padding: 56px clamp(32px, 4vw, 56px); border-radius: 4px 4px 0 0; box-shadow: var(--elev-2); font-size: 16px; }
+.asheet .paper h3 { font-size: 26px; }
+.asheet .pmark { box-shadow: none; transition: background-color var(--dur-screen) var(--ease-out); }
+/* The phone's proof card shows its finished frame; it no longer loops beside a form. */
+.pc-qt, .pc-qt::after, .pc-a, .pc-m::before, .pc-ok { animation: none; }
+
+.nadd:focus-visible, .pri:focus-visible, .sec:focus-visible { outline: 2px solid var(--c-17695a); outline-offset: 2px; }
+.nadd:active, .sec:active { background: var(--c-efece6); }
+@media (hover: hover) { .nadd:hover, .sec:hover { background: var(--c-f4f2ee); } }
+@media (max-width: 767px) { .mact { width: 40px; height: 40px; } .msgact { margin-left: -12px; } }
+@media (prefers-reduced-motion: reduce) { .think li, .aq, .asheet .pmark { transition: none; } }
+
+/* Small things keep their size but take a finger. */
+.cite::after { content: ""; position: absolute; inset: -5px -4px; }
+.hdbtn { position: relative; }
+.hdbtn::after { content: ""; position: absolute; inset: -5px 0; }
+@media (max-width: 767px) {
+  .cite::after { inset: -13px -11px; }
+  .mact, .cmp button[type="submit"] { position: relative; }
+  .mact::after { content: ""; position: absolute; inset: -2px; }
+  .cmp button[type="submit"]::after { content: ""; position: absolute; inset: -5px; }
+  /* The add button never sits on a row's menu: the list ends above it. */
+  .pscroll.hasfab { padding-bottom: 0; margin-bottom: 88px; }
+  .pa-main { justify-content: flex-start; padding-top: 9vh; }
+  .pa-foot { text-wrap: balance; }
+}
+/* Between a phone and a laptop there is only room for the form. */
+@media (min-width: 768px) and (max-width: 1023px) { .aside { display: none; } .authcol { min-height: 100dvh; } }
+.firstacts ~ .cmp { flex: none; }
+.cempty .hfig + h2 { margin-top: 8px; text-wrap: balance; }
+
+/* The source, set to be read: one flat page, no sheet on a desk. The open quote is a real highlighter
+   stroke, the file's other quotes are underlined, and the text around them steps back. */
+:root { --hl: #fbe08d; --hl-ink: #1d1c1a; --hl-line: #e3bd4e; }
+:root[data-theme="dark"] { --hl: #ecc968; --hl-ink: #1d1c1a; --hl-line: #a98a3c; }
+.svpanel, .svbody { background: var(--c-ffffff); }
+.svbody { padding: 0 !important; }
+.svbar { min-height: 60px; padding: 0 12px 0 28px; }
+.svfoot { min-height: 56px; padding: 0 16px 0 28px; }
+.svold { margin: 20px 28px 0; }
+.paper { background: transparent; border-radius: 0; box-shadow: none; min-height: 0; padding: 28px 28px 40px; font-size: 15px; line-height: 1.65; color: var(--c-1d1c1a); }
+.paper h3 { margin: 28px 0 8px; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.paper .ptitle { margin: 0 0 8px; font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+.paper p { margin: 0 0 16px; white-space: normal; transition: color var(--dur-fast) var(--ease-out); }
+.paper p.on::before { content: none; }
+.paper.found p:not(.on) { color: var(--c-6e6a64); }
+.pmark { box-shadow: none; text-decoration: underline 2px var(--hl-line); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.pmark.on { background: var(--hl); color: var(--hl-ink); text-decoration: none; margin: 0; padding: 2px 0; border-radius: 2px; }
+.ptable tr.quoted td { background: transparent; box-shadow: inset 0 -2px 0 var(--hl-line); }
+.ptable tr.quoted.on td { background: var(--hl); color: var(--hl-ink); box-shadow: none; }
+.svok { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); }
+.svok svg { flex: none; }
+/* The same two marks under the answer, so the open quote is the same colour in both places. */
+.evq mark { background: none; padding: 2px 0; border-radius: 2px; text-decoration: underline 2px var(--hl-line); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.evq[aria-pressed="true"] { background: transparent; }
+.evq[aria-pressed="true"] mark { background: var(--hl); color: var(--hl-ink); text-decoration: none; }
+.pc-m { color: var(--hl-ink); }
+.pc-m, .pc-m::before { background: var(--hl); }
+/* Sign in shows the same page. */
+.asheet { background: var(--c-ffffff); border-radius: 16px 16px 0 0; box-shadow: var(--elev-2); overflow: hidden; }
+.asname { margin: 0; padding: 16px clamp(28px, 4vw, 48px); border-bottom: 1px solid var(--c-e7e4de); color: var(--c-1d1c1a); font-weight: 500; }
+.asheet .paper { min-height: 0; padding: 32px clamp(28px, 4vw, 48px); border-radius: 0; box-shadow: none; }
+.asheet .paper h3 { font-size: 16px; }
+.asheet .paper .ptitle { font-size: 22px; }
+.asheet .pmark { text-decoration: none; }
+@media (min-width: 768px) and (max-width: 1199px) { .sv, .sv.open { width: min(520px, 62vw); } }
+@media (min-width: 1200px) { .paper { padding: 32px 36px 48px; } .svbar { padding-left: 36px; } .svfoot { padding-left: 36px; } .svold { margin-inline: 36px; } }
+@media (min-width: 1700px) { .paper { padding: 44px 56px 56px; } .paper h3 { font-size: 16px; } .svbar { padding-left: 56px; } .svfoot { padding-left: 56px; } }
+@media (max-width: 767px) { .sv::after { background: var(--c-ffffff); } .paper { padding: 24px 20px 32px; font-size: 16px; } .svbar { padding-left: 20px; } .svfoot { padding-left: 20px; } .svold { margin-inline: 20px; } }
+@media (prefers-reduced-motion: reduce) { .paper p { transition: none; } }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Btn } from "./ax";
 import { sx } from "@/lib/sx";
 import { LogoLoader } from "./LogoLoader";
 import { Logo } from "./ui";
@@ -26,20 +27,20 @@ export function LaunchScreen({ error, onRetry }: { error?: string | null; onRetr
             {error}
           </p>
           {onRetry && (
-            <button
+            <Btn
               type="button"
               className="btn tap rise d3"
               onClick={onRetry}
-              style={sx("height: 36px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 10px; padding: 0 14px; font-size: 13px; color: var(--c-1d1c1a)")}
+              style={sx("height: 36px; border: 1px solid var(--c-e7e4de); background: var(--c-ffffff); border-radius: 8px; padding: 0 14px; font-size: 13px; color: var(--c-1d1c1a)")}
             >
               Try again
-            </button>
+            </Btn>
           )}
         </>
       ) : (
         <>
           <LogoLoader size={48} />
-          <p className="rise d2" style={sx("margin: 0; font-size: 13.5px; color: var(--c-6e6a64)")}>
+          <p className="rise d2" style={sx("margin: 0; font-size: 14px; color: var(--c-6e6a64)")}>
             Opening your documents
           </p>
         </>

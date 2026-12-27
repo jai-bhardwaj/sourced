@@ -38,7 +38,6 @@ interface Fixture {
   question?: string;
   error?: string;
   usage?: Usage;
-  steps?: [boolean, boolean, boolean];
   initial?: AppViewInitial;
   confirm?: { title: string; body: string; confirmLabel: string; danger?: boolean };
   toast?: { text: string; actions?: { label: string; primary?: boolean }[] };
@@ -132,7 +131,7 @@ function MotionMessage() {
   const thread = stage === 0 ? [F.q2, F.a2] : stage === 1 ? [F.q2, F.a2, { ...F.q1, id: "pending" }] : [F.q2, F.a2, F.q1, F.a1];
   return (
     <AppView
-      {...build({ docs: three, thread, asking: stage === 1, stage: 1, freshId: stage === 2 ? "a1" : undefined, answerScopes: { a1: LEGAL }, steps: [true, true, true], ...CHAT, initial: { tab: "chat" } })}
+      {...build({ docs: three, thread, asking: stage === 1, stage: 1, freshId: stage === 2 ? "a1" : undefined, answerScopes: { a1: LEGAL }, ...CHAT, initial: { tab: "chat" } })}
     />
   );
 }
@@ -255,20 +254,20 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
   loader: { title: "Loader at 16, 24, 32 and 48 px, light and dark", render: () => <LoaderShowcase /> },
   layout: {
     title: "Layout: Files, the chat panel with History and New chat (open a source for the viewer)",
-    fixture: { docs: three, suggestions: F.suggestions, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], ...CHAT },
+    fixture: { docs: three, suggestions: F.suggestions, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, ...CHAT },
   },
   "history-100": {
     title: "History with 100 saved chats (50 loaded, Show more for the rest)",
-    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], chats: F.manyChats.slice(0, 50), chatsMore: 50, activeChatId: "m1", initial: { history: { pos: HIST_POS, now: F.historyNow } } },
+    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, chats: F.manyChats.slice(0, 50), chatsMore: 50, activeChatId: "m1", initial: { history: { pos: HIST_POS, now: F.historyNow } } },
   },
   history: {
     title: "History dropdown: New chat, search, chats by day, the open chat marked",
     note: "Positioned for a 1440 px window.",
-    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow } } },
+    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow } } },
   },
   "history-search": {
     title: "History: search filters titles",
-    fixture: { docs: three, thread: [F.q1, F.a1], steps: [true, true, true], ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow, query: "invoice" } } },
+    fixture: { docs: three, thread: [F.q1, F.a1], ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow, query: "invoice" } } },
   },
   "history-menu": {
     title: "History: a chat's menu (Rename, Delete…)",
@@ -276,22 +275,22 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
     fixture: {
       docs: three,
       thread: [F.q1, F.a1],
-      steps: [true, true, true],
+     
       ...CHAT,
       initial: { history: { pos: HIST_POS, now: F.historyNow, menuFor: { chatId: "c2", pos: { left: 1139, top: 176 } } } },
     },
   },
   "history-rename": {
     title: "History: renaming a chat inline (Enter saves, Esc cancels)",
-    fixture: { docs: three, thread: [F.q1, F.a1], steps: [true, true, true], ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow, renaming: "c2" } } },
+    fixture: { docs: three, thread: [F.q1, F.a1], ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow, renaming: "c2" } } },
   },
   "history-delete": {
     title: "History: delete-chat confirm",
-    fixture: { docs: three, thread: [F.q1, F.a1], steps: [true, true, true], ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow, deleting: "c2" } } },
+    fixture: { docs: three, thread: [F.q1, F.a1], ...CHAT, initial: { history: { pos: HIST_POS, now: F.historyNow, deleting: "c2" } } },
   },
   "history-empty": {
     title: "History: no chats yet",
-    fixture: { docs: three, steps: [true, false, false], initial: { history: { pos: HIST_POS, now: F.historyNow } } },
+    fixture: { docs: three, initial: { history: { pos: HIST_POS, now: F.historyNow } } },
   },
   "history-phone": {
     title: "Phone: History as a bottom sheet",
@@ -299,11 +298,11 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
   },
   viewer: {
     title: "Source viewer: a third column at 1200 px and up, over the chat with a scrim below",
-    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], ...CHAT, initial: { viewer: { messageId: "a1", n: 1 } } },
+    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, ...CHAT, initial: { viewer: { messageId: "a1", n: 1 } } },
   },
   "viewer-outdated": {
     title: "Source viewer: a quote from an older version",
-    fixture: { docs: three, thread: [F.q1, F.a1Outdated], answerScopes: { a1old: LEGAL }, steps: [true, true, true], ...CHAT, initial: { viewer: { messageId: "a1old", n: 1 } } },
+    fixture: { docs: three, thread: [F.q1, F.a1Outdated], answerScopes: { a1old: LEGAL }, ...CHAT, initial: { viewer: { messageId: "a1old", n: 1 } } },
   },
   "viewer-laptop": {
     title: "Source viewer on a laptop and a tablet (overlays the chat with a scrim)",
@@ -322,18 +321,18 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
   "tab-chat": {
     title: "Chat tab (phones)",
     note: "Narrow the window under 768 px, or see phone-tabs.",
-    fixture: { docs: three, scope: { kind: "folder", id: "f-legal" }, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], ...CHAT, initial: { tab: "chat" } },
+    fixture: { docs: three, scope: { kind: "folder", id: "f-legal" }, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, ...CHAT, initial: { tab: "chat" } },
   },
   "phone-tabs": {
     title: "Phone: Files and Chat tabs",
     render: () => <PhoneFrames frames={[phone("tab-files", "Files tab"), phone("tab-chat", "Chat tab"), small("empty-new", "No documents: Files first")]} />,
   },
-  "empty-new": { title: "Empty: no documents yet", fixture: { docs: [], usage: F.usage({ docs: 0, questions: 0, creditsLeft: 2000 }), steps: [false, false, false] } },
+  "empty-new": { title: "Empty: no documents yet", fixture: { docs: [], usage: F.usage({ docs: 0, questions: 0, creditsLeft: 2000 }), } },
   "empty-docs": {
     title: "Empty: documents, starter questions",
-    fixture: { docs: [F.msaV1, F.vendor], suggestions: new Map([["d-msa", { name: "Legal", reason: 'the file name says "msa"', folderId: null, color: null }], ...F.suggestions]), steps: [true, false, false] },
+    fixture: { docs: [F.msaV1, F.vendor], suggestions: new Map([["d-msa", { name: "Legal", reason: 'the file name says "msa"', folderId: null, color: null }], ...F.suggestions]), },
   },
-  shell: { title: "Files panel: upload buttons, folders, files, meter, account row", fixture: { docs: three, suggestions: F.suggestions, steps: [true, false, false] } },
+  shell: { title: "Files panel: upload buttons, folders, files, meter, account row", fixture: { docs: three, suggestions: F.suggestions, } },
   "side-collapsed": { title: "Files panel collapsed (the opener shows in the chat header)", fixture: { docs: three, suggestions: F.suggestions, initial: { sideOpen: false } } },
   "folder-scope": { title: "Viewing a folder: Files in Legal", fixture: { docs: three, scope: { kind: "folder", id: "f-legal" }, initial: { folderMenu: undefined } } },
   "file-scope": { title: "Chatting with one file (row selected)", fixture: { docs: three, suggestions: F.suggestions, scope: { kind: "doc", id: "d-vendor" } } },
@@ -351,7 +350,7 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
   "files-empty": {
     title: "Phone Files tab, new account: the empty state (Upload files, Try sample documents)",
     note: "Phone layout under 768 px; see phone-screens.",
-    fixture: { docs: [], folders: [], usage: F.usage({ docs: 0, questions: 0, creditsLeft: 2000 }), steps: [false, false, false], initial: { tab: "files" } },
+    fixture: { docs: [], folders: [], usage: F.usage({ docs: 0, questions: 0, creditsLeft: 2000 }), initial: { tab: "files" } },
   },
   "files-list": {
     title: "Phone Files tab: folders as rows, files with type icons, one uploading and one failed, the add button",
@@ -371,15 +370,15 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
   },
   "chat-empty": {
     title: "Phone Chat tab, new chat: the greeting and starter questions",
-    fixture: { docs: [F.msaV1, F.vendor], usage: F.usage({ docs: 2 }), steps: [true, false, false], initial: { tab: "chat" } },
+    fixture: { docs: [F.msaV1, F.vendor], usage: F.usage({ docs: 2 }), initial: { tab: "chat" } },
   },
   "chat-answer": {
     title: "Phone Chat tab: a sourced answer with its citation chips, the composer above the tabs",
-    fixture: { docs: three, scope: { kind: "folder", id: "f-legal" }, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], ...CHAT, initial: { tab: "chat" } },
+    fixture: { docs: three, scope: { kind: "folder", id: "f-legal" }, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, ...CHAT, initial: { tab: "chat" } },
   },
   "chat-source": {
     title: "Phone Chat tab: the source sheet open over the answer",
-    fixture: { docs: three, scope: { kind: "folder", id: "f-legal" }, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], ...CHAT, initial: { tab: "chat", viewer: { messageId: "a1", n: 1 } } },
+    fixture: { docs: three, scope: { kind: "folder", id: "f-legal" }, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, ...CHAT, initial: { tab: "chat", viewer: { messageId: "a1", n: 1 } } },
   },
   settings: {
     title: "Settings: Account, Usage, Appearance and the Danger zone (full screen on phones, a dialog wider)",
@@ -491,33 +490,33 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
   "many-files": { title: "Many files: search box, Show more, scope menu search", fixture: { docs: F.bulkDocs, usage: F.usage({ docs: 58 }), initial: { scopeMenu: "composer" } } },
   "scope-menu-top": { title: "Header scope menu: This chat answers from", fixture: { docs: three, initial: { scopeMenu: "top" } } },
   "scope-menu-composer": { title: "Composer scope menu: Ask within", fixture: { docs: three, initial: { scopeMenu: "composer" } } },
-  thinking: { title: "Answer stages with the loader, before text appears", fixture: { docs: three, thread: [{ ...F.q1, id: "pending" }], asking: true, stage: 2, steps: [true, false, false] } },
+  thinking: { title: "Answer stages with the loader, before text appears", fixture: { docs: three, thread: [{ ...F.q1, id: "pending" }], asking: true, stage: 2, } },
   streaming: {
     title: "Answer streaming in with a caret (reload to replay)",
-    fixture: { docs: three, thread: [F.q1, F.a1], freshId: "a1", answerScopes: { a1: ALL3 }, steps: [true, true, false] },
+    fixture: { docs: three, thread: [F.q1, F.a1], freshId: "a1", answerScopes: { a1: ALL3 }, },
   },
   answer: {
     title: "Sourced answer with its source in the viewer",
-    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], initial: { viewer: { messageId: "a1", n: 1 } } },
+    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: LEGAL }, initial: { viewer: { messageId: "a1", n: 1 } } },
   },
   "answer-table": {
     title: "Answer as a table: 12 offer letters with CTC and pay, sources collapsed",
-    fixture: { docs: F.offerDocs, thread: [F.qTable, F.aTable], answerScopes: { at: { phrase: "all documents", count: "12 docs", kind: "all" } }, steps: [true, true, true] },
+    fixture: { docs: F.offerDocs, thread: [F.qTable, F.aTable], answerScopes: { at: { phrase: "all documents", count: "12 docs", kind: "all" } }, },
   },
   "answer-first": {
-    title: "First verified answer (seal glows) and the steps strip",
-    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: ALL3 }, steps: [true, true, false], glowId: "a1" },
+    title: "First verified answer (seal glows)",
+    fixture: { docs: three, thread: [F.q1, F.a1], answerScopes: { a1: ALL3 }, glowId: "a1" },
   },
-  "not-found": { title: "Not found", fixture: { docs: three, thread: [F.q2, F.a2], steps: [true, true, true] } },
-  declined: { title: "Declined (off-topic)", fixture: { docs: three, thread: [F.q3, F.a3], steps: [true, true, true] } },
+  "not-found": { title: "Not found", fixture: { docs: three, thread: [F.q2, F.a2], } },
+  declined: { title: "Declined (off-topic)", fixture: { docs: three, thread: [F.q3, F.a3], } },
   "sheet-over-chat": {
     title: "Earlier answer's closest passage in the viewer, a later answer below (the viewer covers it below 1200 px)",
-    fixture: { docs: three, thread: [F.q2, F.a5Unverified, F.q1, F.a1], answerScopes: { a1: LEGAL }, steps: [true, true, true], initial: { viewer: { messageId: "a5", n: 1 } } },
+    fixture: { docs: three, thread: [F.q2, F.a5Unverified, F.q1, F.a1], answerScopes: { a1: LEGAL }, initial: { viewer: { messageId: "a5", n: 1 } } },
   },
-  unverified: { title: "Unverified: closest passages only", fixture: { docs: three, thread: [F.q2, F.a5Unverified], steps: [true, true, true] } },
+  unverified: { title: "Unverified: closest passages only", fixture: { docs: three, thread: [F.q2, F.a5Unverified], } },
   outdated: {
     title: "Answer from an older version, with Ask again",
-    fixture: { docs: three, thread: [F.q1, F.a1Outdated], answerScopes: { a1old: LEGAL }, steps: [true, true, true] },
+    fixture: { docs: three, thread: [F.q1, F.a1Outdated], answerScopes: { a1old: LEGAL }, },
   },
   divider: {
     title: "Scope change divider: Now asking …",
@@ -526,19 +525,19 @@ export const STATES: Record<string, { title: string; note?: string; fixture?: Fi
       scope: { kind: "doc", id: "d-vendor" },
       thread: [F.q1, F.a1, { divider: "x", scope: { kind: "doc", id: "d-vendor" } }, F.q4, F.a4],
       answerScopes: { a1: ALL3, a4: { phrase: "vendor-onboarding-notes.txt", count: "1 file", kind: "doc" } },
-      steps: [true, true, true],
+     
     },
   },
-  "slash-menu": { title: "Slash commands: / opens the command menu over the ask box", fixture: { docs: three, question: "/", steps: [true, false, false] } },
-  "slash-filter": { title: "Slash commands: /co filters to Compare", fixture: { docs: three, question: "/co", steps: [true, false, false] } },
+  "slash-menu": { title: "Slash commands: / opens the command menu over the ask box", fixture: { docs: three, question: "/", } },
+  "slash-filter": { title: "Slash commands: /co filters to Compare", fixture: { docs: three, question: "/co", } },
   "slash-picked": {
     title: "Slash commands: Compare picked, the question written in the ask box",
-    fixture: { docs: three, question: "Compare these documents: where do they agree, and where do they differ?", steps: [true, false, false] },
+    fixture: { docs: three, question: "Compare these documents: where do they agree, and where do they differ?", },
   },
-  "composer-typed": { title: "Composer with a question (send active)", fixture: { docs: three, question: "What uptime is promised?", steps: [true, false, false] } },
-  "notice-daily-cap": { title: "Daily question cap reached", fixture: { docs: three, usage: F.usage({ questions: 50 }), thread: [F.q1, F.a1], steps: [true, true, true] } },
-  "notice-credits": { title: "Out of AI credits", fixture: { docs: three, usage: F.usage({ creditsLeft: 10 }), thread: [F.q1, F.a1], steps: [true, true, true] } },
-  "notice-error": { title: "Ask failed (rate limit)", fixture: { docs: three, thread: [F.q1, F.a1], error: "Too many questions at once. Wait a moment and ask again.", steps: [true, true, true] } },
+  "composer-typed": { title: "Composer with a question (send active)", fixture: { docs: three, question: "What uptime is promised?", } },
+  "notice-daily-cap": { title: "Daily question cap reached", fixture: { docs: three, usage: F.usage({ questions: 50 }), thread: [F.q1, F.a1], } },
+  "notice-credits": { title: "Out of AI credits", fixture: { docs: three, usage: F.usage({ creditsLeft: 10 }), thread: [F.q1, F.a1], } },
+  "notice-error": { title: "Ask failed (rate limit)", fixture: { docs: three, thread: [F.q1, F.a1], error: "Too many questions at once. Wait a moment and ask again.", } },
   "demo-mode": { title: "Demo mode (no AI key on the server)", fixture: { docs: three, answers: false } },
   toast: {
     title: "Toast with actions",
@@ -583,7 +582,6 @@ export function build(fx: Fixture): AppViewProps {
     question: fx.question ?? "",
     error: fx.error ?? null,
     askWait: 0,
-    steps: fx.steps ?? [docs.length > 0, false, false],
     confirmOpen: !!fx.confirm,
     confirmDialog: fx.confirm ? <ConfirmDialog open request={fx.confirm} onCancel={noop} onConfirm={noop} /> : undefined,
     toastView: fx.toast ? <ToastView open onDismiss={noop} toast={{ text: fx.toast.text, tone: "neutral", actions: (fx.toast.actions ?? []).map((a) => ({ ...a, onClick: noop })) }} /> : undefined,
@@ -616,7 +614,6 @@ export function build(fx: Fixture): AppViewProps {
     onDropFiles: noop,
     onSignOut: noop,
     onDeleteAccount: noop,
-    onSourceOpened: noop,
     onRevealed: noop,
   };
 }

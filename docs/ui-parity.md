@@ -1,5 +1,9 @@
 # UI parity with the approved prototype
 
+> **Superseded on 27 December 2026.** The app was redesigned and the new design approved, so sizes, radii and
+> the source panel described below no longer match. Kept as a record of the first version; `/states` shows
+> every screen as it is now.
+
 The source of truth is the approved clickable prototype, `Prototype.dc.html` (a copy is kept at
 `apps/web/public/prototype/Prototype.dc.html`). This page checks the
 real app against it screen by screen. A box is ticked only when the real markup, inline styles, CSS, icons

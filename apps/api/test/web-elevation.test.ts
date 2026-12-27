@@ -9,6 +9,8 @@ import { describe, expect, it } from "vitest";
  */
 const web = new URL("../../web/src/", import.meta.url);
 const css = readFileSync(new URL("app/globals.css", web), "utf8");
+const ax = readFileSync(new URL("app/astryx.css", web), "utf8");
+const design = readFileSync(new URL("app/design.css", web), "utf8");
 const components = readdirSync(new URL("components/", web))
   .filter((f) => f.endsWith(".tsx"))
   .map((f) => [f, readFileSync(new URL(`components/${f}`, web), "utf8")] as const);
@@ -28,22 +30,21 @@ describe("one elevation scale for every floating surface", () => {
     expect(css).toMatch(/\n\.slash \{[^}]*box-shadow: var\(--elev-2\)/);
     expect(css).toMatch(/\n\.hintpop \{[^}]*box-shadow: var\(--elev-2\)/);
     expect(css).toMatch(/\n\.citepop \{[^}]*box-shadow: var\(--elev-2\)/);
-    expect(css).toMatch(/\n\.msgpill \{[^}]*box-shadow: var\(--elev-1\)/);
     expect(css).toMatch(/\.ov\.sheet > \[role="dialog"\] \{[^}]*var\(--elev-up\)/);
-    expect(tsx("ui.tsx")).toContain("box-shadow: var(--elev-3)"); // dialogs
+    expect(ax).toMatch(/\n\.axconfirm \{[^}]*box-shadow: var\(--elev-3\)/); // confirm dialogs, drawn by Astryx
     expect(tsx("ui.tsx")).toContain("box-shadow: var(--elev-2)"); // menus
     expect(tsx("HistoryMenu.tsx")).toContain("box-shadow: var(--elev-2)");
     expect(tsx("ScopeMenu.tsx")).toContain("box-shadow: var(--elev-2)");
     expect(tsx("Toasts.tsx")).toContain("box-shadow: var(--elev-2)");
     expect(tsx("Settings.tsx")).toContain("box-shadow: var(--elev-3)");
-    expect(tsx("AppView.tsx")).toMatch(/border-radius: 22px; padding: 10px 10px 10px 18px; box-shadow: var\(--elev-2\)/); // composer
+    expect(tsx("AppView.tsx")).toMatch(/border-radius: 16px; padding: 10px 10px 10px 18px; box-shadow: var\(--elev-2\)/); // composer
   });
 
   it("leaves no hand-written drop shadow outside the scale", () => {
     // A drop shadow has a y offset and a blur; focus rings ("0 0 0 2px") and hairlines are fine.
     const drop = /box-shadow:[^;"`]*\b0 -?\d+px \d+px/;
     for (const [name, text] of components) expect(text, name).not.toMatch(drop);
-    const outsideTokens = css.replace(/--elev-[\w]+: [^;]+;/g, "");
+    const outsideTokens = (css + ax + design).replace(/--elev-[\w]+: [^;]+;/g, "");
     expect(outsideTokens).not.toMatch(/box-shadow:\s*0 -?\d+px \d+px -?\d+px var\(--a-/);
   });
 });
