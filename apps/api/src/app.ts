@@ -12,7 +12,7 @@ import {
 } from "./chats.js";
 import type { Config } from "./config.js";
 import { type DB, now } from "./db.js";
-import { deleteDocument, deleteDocuments, HttpError, type IngestDeps, ingest, listDocuments } from "./documents.js";
+import { deleteDocument, deleteDocuments, HttpError, type IngestDeps, ingest, listDocuments, readPage } from "./documents.js";
 import type { Embedder } from "./embeddings.js";
 import type { Reranker } from "./rerank.js";
 import { documentIdList, folderRoutes, resolveFolderScope } from "./folders.js";
@@ -27,7 +27,7 @@ import { waitText } from "./lib/errors.js";
 import { csrfGuard, securityHeaders } from "./lib/security.js";
 import { queryAll, queryOne } from "./lib/sql.js";
 import { chatTitle } from "./lib/title.js";
-import { idParams, validate } from "./lib/validate.js";
+import { idParams, pageParams, validate } from "./lib/validate.js";
 import type { AnswerModel, Turn } from "./model.js";
 import { answerQuestion, type RagResult } from "./rag.js";
 import { fromUploadBody, missingUpload, ownsUpload, readUpload, type UploadStore, uploadSlotRoute, userFolder } from "./uploads.js";
@@ -228,6 +228,14 @@ export function createApp(deps: AppDeps) {
   api.get("/documents", requireUser, (req, res) => {
     validate(req);
     res.json({ documents: listDocuments(db, req.user!.id) });
+  });
+
+  // One page of a document's current version, for the source panel.
+  api.get("/documents/:id/pages/:page", requireUser, (req, res) => {
+    const { params } = validate(req, { params: pageParams });
+    const page = readPage(db, req.user!.id, params.id, params.page);
+    if (!page) throw new HttpError(404, "Page not found.");
+    res.json(page);
   });
 
   const ingestAndRespond = async (req: Request, res: Response, file: { originalname: string; buffer: Buffer; mimetype: string; size: number }, targetDocumentId?: string) => {

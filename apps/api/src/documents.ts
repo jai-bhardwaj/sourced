@@ -1,6 +1,6 @@
 import path from "node:path";
 import { z } from "zod";
-import { chunkHeadings, chunkPages, contextHeader } from "./chunk.js";
+import { chunkHeadings, chunkPages, contextHeader, joinChunks } from "./chunk.js";
 import { type Limits, loadLimits, loadRagOptions } from "./config.js";
 import { type DB, now, tx } from "./db.js";
 import type { Embedder } from "./embeddings.js";
@@ -506,6 +506,45 @@ export function deleteDocuments(db: DB, userId: string, documentIds: string[]): 
  * The user's documents, newest first, or just one when documentId is given.
  * Two queries whatever the count, so the list stays quick with hundreds of documents.
  */
+/** The most text one page sends to the browser: a spreadsheet or a text file can be a single huge page. */
+const MAX_PAGE_CHARS = 60_000;
+
+/**
+ * The text of one page of a document's current version, put back together from its chunks (the
+ * original file isn't kept). Undefined when the document isn't this user's or has no such page.
+ */
+export function readPage(db: DB, userId: string, documentId: string, page: number) {
+  const [doc] = queryAll(
+    db,
+    z.object({ current_version: z.number(), page_count: z.number() }),
+    `SELECT d.current_version, v.page_count FROM documents d
+     JOIN document_versions v ON v.document_id = d.id AND v.version = d.current_version
+     WHERE d.id = ? AND d.user_id = ? AND v.user_id = ?`,
+    documentId,
+    userId,
+    userId,
+  );
+  if (!doc || page > Math.max(1, doc.page_count)) return undefined;
+  const chunks = queryAll(
+    db,
+    z.object({ text: z.string() }),
+    "SELECT text FROM chunks WHERE user_id = ? AND document_id = ? AND version = ? AND page_start = ? ORDER BY ordinal",
+    userId,
+    documentId,
+    doc.current_version,
+    page,
+  );
+  const text = joinChunks(chunks.map((c) => c.text));
+  const cut = text.length > MAX_PAGE_CHARS;
+  return {
+    version: doc.current_version,
+    page,
+    pages: Math.max(1, doc.page_count),
+    text: cut ? text.slice(0, text.lastIndexOf("\n", MAX_PAGE_CHARS) > 0 ? text.lastIndexOf("\n", MAX_PAGE_CHARS) : MAX_PAGE_CHARS) : text,
+    cut,
+  };
+}
+
 export function listDocuments(db: DB, userId: string, documentId?: string) {
   const one = documentId ? " AND id = ?" : "";
   const docs = queryAll(

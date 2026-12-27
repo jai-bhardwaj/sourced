@@ -9,6 +9,7 @@ export const noBody = z.union([z.undefined(), z.object({}).strict()]);
 export const noParams = z.object({}).strict();
 /** A route like /documents/:id, where id is one of our UUIDs. */
 export const idParams = z.object({ id: z.string().uuid("That isn't a valid document id.") }).strict();
+export const pageParams = idParams.extend({ page: z.string().regex(/^[1-9]\d{0,5}$/, "That isn't a page number.").transform(Number) }).strict();
 
 /**
  * Validates every part of a request with zod. Each route names the schema for

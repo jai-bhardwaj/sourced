@@ -141,3 +141,40 @@ export function chunkHeadings(chunks: { text: string }[]): (string | undefined)[
 export function contextHeader(documentName: string, heading: string | undefined): string {
   return heading ? `${documentName} · ${heading.slice(0, 120)}` : documentName;
 }
+
+/**
+ * The text a page was cut from: chunkPages' chunks of one page, in order, put back together. Drops
+ * the lines a chunk repeats from the one before it and the table header chunkPages puts back on top.
+ */
+export function joinChunks(texts: string[]): string {
+  const out: string[] = [];
+  let previous: string[] = [];
+  for (const text of texts) {
+    let lines = text.split("\n");
+    if (previous.length > 0) {
+      // chunkPages steps back whole lines while they fit in OVERLAP_CHARS, and never the whole chunk.
+      let repeated = 0;
+      let size = 0;
+      while (repeated < previous.length - 1 && size + previous[previous.length - 1 - repeated].length <= OVERLAP_CHARS) {
+        size += previous[previous.length - 1 - repeated].length + 1;
+        repeated++;
+      }
+      const starts = (from: number, count: number) => previous.slice(previous.length - count).every((line, i) => lines[from + i] === line);
+      // The header put back on top is that of the table the chunk's first own line is in.
+      const headed = (count: number) =>
+        lines.length > 1 && isTableRow(lines[1]) && lines[0] === tableHeader(count ? out.slice(0, out.length - count + 1) : out) && starts(1, count);
+      while (repeated > 0 && !starts(0, repeated) && !headed(repeated)) repeated--;
+      if (!(repeated > 0 && starts(0, repeated)) && headed(repeated)) lines = lines.slice(1);
+      out.push(...lines.slice(repeated));
+    } else out.push(...lines);
+    previous = lines;
+  }
+  return out.join("\n");
+}
+
+/** The first row of the table the text ends in, or undefined when it doesn't end in one. */
+function tableHeader(lines: string[]): string | undefined {
+  let i = lines.length;
+  while (i > 0 && isTableRow(lines[i - 1])) i--;
+  return lines[i];
+}
