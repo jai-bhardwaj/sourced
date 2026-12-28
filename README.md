@@ -4,6 +4,10 @@ Sourced lets you sign up, upload your own documents, and ask questions in plain 
 
 Live demo: https://sourced-rag.vercel.app (see [Hosted demo](#hosted-demo-vercel) for its limits).
 
+![Sourced answering a question about a sample contract, with the source quote shown](docs/cited-answer.png)
+
+*Every quote is matched word for word against the file before an answer is shown.*
+
 Built with TypeScript throughout: a Next.js and Tailwind CSS front end, an Express back end, and retrieval-augmented generation written from scratch (no LangChain, no vector-DB service, no chat template).
 
 ## What you can do in it
